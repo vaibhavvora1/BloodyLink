@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { toast } from 'react-toastify';
 import { useAuth } from '../../context/AuthContext';
 import FormInput from '../../components/forms/FormInput';
 import PasswordInput from '../../components/forms/PasswordInput';
 import BloodGroupSelect from '../../components/forms/BloodGroupSelect';
+import Alert from '../../components/Alert';
 
 const initialForm = {
   name: '', email: '', password: '', role: 'donor', bloodGroup: '',
@@ -15,6 +15,7 @@ const initialForm = {
 export default function RegisterPage() {
   const [formData, setFormData] = useState(initialForm);
   const [errors, setErrors] = useState({});
+  const [regAlert, setRegAlert] = useState(null);
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -44,6 +45,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setRegAlert(null);
     if (!validate() || loading) return;
     try {
       setLoading(true);
@@ -53,10 +55,10 @@ export default function RegisterPage() {
       delete payload.role;
 
       await register(formData.role, payload);
-      toast.success('Registration successful!');
       navigate(formData.role === 'patient' ? '/patient/dashboard' : '/donor/dashboard', { replace: true });
     } catch (err) {
-      toast.error(err.response?.data?.message || err.message || 'Registration failed.');
+      const msg = err.response?.data?.message || 'Registration could not be completed. Please check your information and try again.';
+      setRegAlert({ type: 'error', message: msg });
     } finally {
       setLoading(false);
     }
@@ -69,6 +71,15 @@ export default function RegisterPage() {
           <h1 className="h3 fw-bold mb-1">Create an Account</h1>
           <p className="text-muted small">Join Bloodlink to save lives or request urgent blood</p>
         </div>
+
+        {regAlert && (
+          <Alert
+            type={regAlert.type}
+            message={regAlert.message}
+            onClose={() => setRegAlert(null)}
+          />
+        )}
+
         <form onSubmit={handleSubmit} noValidate>
           <div className="mb-3">
             <label className="form-label small fw-semibold text-dark mb-1">I am registering as</label>

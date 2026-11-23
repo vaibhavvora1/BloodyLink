@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { toast } from 'react-toastify';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import ProfileForm from '../../components/profile/ProfileForm';
 import StockSkeleton from '../../components/stock/StockSkeleton';
+import Alert from '../../components/Alert';
 
 const donorFieldsConfig = [
   { name: 'name', label: 'Full Name', required: true, placeholder: 'Full name' },
@@ -42,12 +42,19 @@ export default function DonorProfile() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
+  const fetchProfile = () => {
+    setLoading(true);
+    setLoadError('');
     api.getDonorProfile()
       .then((res) => setProfile(res.data))
-      .catch((err) => toast.error(err.response?.data?.message || 'Failed to load profile.'))
+      .catch((err) => setLoadError(err.response?.data?.message || 'Failed to load donor profile.'))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    fetchProfile();
   }, []);
 
   const validate = (formData) => {
@@ -98,11 +105,10 @@ export default function DonorProfile() {
       const res = await api.updateDonorProfile(payload);
       setProfile(res.data);
       updateUser({ name: res.data.name, bloodGroup: res.data.bloodGroup, city: res.data.city });
-      toast.success('Donor profile updated successfully.');
-      return true;
+      return { success: true, message: 'Donor profile updated successfully.' };
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update profile.');
-      return false;
+      const msg = err.response?.data?.message || 'Failed to update donor profile. Please check your entries.';
+      return { success: false, message: msg };
     } finally {
       setIsSaving(false);
     }
@@ -114,6 +120,12 @@ export default function DonorProfile() {
 
   return (
     <div className="container app-container py-4">
+      {loadError && (
+        <Alert type="error" message={loadError} onClose={() => setLoadError('')}>
+          {loadError}
+          <button type="button" className="btn btn-sm btn-outline-danger ms-3" onClick={fetchProfile}>Retry</button>
+        </Alert>
+      )}
       <ProfileForm
         title="Donor Profile & Health Information"
         subtitle="Manage your personal credentials, contact details, and blood donation preferences"

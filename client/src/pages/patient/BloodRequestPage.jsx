@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import FormInput from '../../components/forms/FormInput';
 import BloodGroupSelect from '../../components/forms/BloodGroupSelect';
 import UrgencySelector from '../../components/forms/UrgencySelector';
 import DashboardLayout from '../../components/layout/DashboardLayout';
+import Alert from '../../components/Alert';
 
 const patientNavItems = [
   { label: 'Dashboard', icon: 'bi-speedometer2', to: '/patient/dashboard' },
@@ -17,8 +17,17 @@ const patientNavItems = [
 export default function BloodRequestPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [formData, setFormData] = useState({ bloodGroup: '', units: 1, hospital: '', city: user?.city || '', urgency: 'Urgent', requiredDate: '', contactPhone: user?.phone || '' });
+  const [formData, setFormData] = useState({
+    bloodGroup: '',
+    units: 1,
+    hospital: '',
+    city: user?.city || '',
+    urgency: 'Urgent',
+    requiredDate: '',
+    contactPhone: user?.phone || ''
+  });
   const [errors, setErrors] = useState({});
+  const [pageAlert, setPageAlert] = useState(null);
   const [loading, setLoading] = useState(false);
   const today = new Date().toISOString().slice(0, 10);
 
@@ -36,28 +45,72 @@ export default function BloodRequestPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setPageAlert(null);
     if (!validate() || loading) return;
     try {
       setLoading(true);
       await api.createBloodRequest({ ...formData, units: Number(formData.units) });
-      toast.success('Blood request created. It is now visible to donors.');
       navigate('/patient/dashboard');
-    } catch (err) { toast.error(err.response?.data?.message || 'Could not create your request.'); }
-    finally { setLoading(false); }
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Could not create your request. Please check the form and try again.';
+      setPageAlert({ type: 'error', message: msg });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const change = (key, value) => { setFormData((current) => ({ ...current, [key]: value })); setErrors((current) => ({ ...current, [key]: '' })); };
-  return <DashboardLayout title="Create a blood request" roleLabel="Patient workspace" navItems={patientNavItems}>
-    <section className="premium-card form-animate mx-auto p-4 dashboard-request-card">
-      <div className="text-center mb-4"><span className="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 mb-2">Patient request</span><h1 className="h3 fw-bold">Create a blood request</h1><p className="text-muted small mb-0">Your contact details remain private until an admin approves a match.</p></div>
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="row g-3"><div className="col-12 col-sm-6"><BloodGroupSelect label="Blood group" value={formData.bloodGroup} onChange={(e) => change('bloodGroup', e.target.value)} required />{errors.bloodGroup && <div className="text-danger small mt-1">{errors.bloodGroup}</div>}</div><div className="col-12 col-sm-6"><FormInput label="Units needed" name="units" type="number" min="1" max="10" value={formData.units} onChange={(e) => change('units', e.target.value)} error={errors.units} required /></div>
-          <div className="col-12 col-md-7"><FormInput label="Hospital" name="hospital" placeholder="Hospital name" value={formData.hospital} onChange={(e) => change('hospital', e.target.value)} error={errors.hospital} required /></div><div className="col-12 col-md-5"><FormInput label="City" name="city" placeholder="City" value={formData.city} onChange={(e) => change('city', e.target.value)} error={errors.city} required /></div>
-          <div className="col-12 col-md-6"><FormInput label="Required date" name="requiredDate" type="date" min={today} value={formData.requiredDate} onChange={(e) => change('requiredDate', e.target.value)} error={errors.requiredDate} required /></div><div className="col-12 col-md-6"><UrgencySelector value={formData.urgency} onChange={(value) => change('urgency', value)} /></div>
-          <div className="col-12"><FormInput label="Contact phone" name="contactPhone" type="tel" placeholder="Phone number" value={formData.contactPhone} onChange={(e) => change('contactPhone', e.target.value)} error={errors.contactPhone} required /></div>
+  const change = (key, value) => {
+    setFormData((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: '' }));
+  };
+
+  return (
+    <DashboardLayout title="Create a blood request" roleLabel="Patient workspace" navItems={patientNavItems}>
+      <section className="premium-card form-animate mx-auto p-4 dashboard-request-card">
+        <div className="text-center mb-4">
+          <span className="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 mb-2">Patient request</span>
+          <h1 className="h3 fw-bold">Create a blood request</h1>
+          <p className="text-muted small mb-0">Your contact details remain private until an admin approves a match.</p>
         </div>
-        <button className="btn btn-blood-primary w-100 py-3 mt-4" type="submit" disabled={loading}>{loading ? <><span className="spinner-border spinner-border-sm me-2" />Creating request…</> : 'Submit blood request'}</button>
-      </form>
-    </section>
-  </DashboardLayout>;
+
+        {pageAlert && (
+          <Alert
+            type={pageAlert.type}
+            message={pageAlert.message}
+            onClose={() => setPageAlert(null)}
+          />
+        )}
+
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="row g-3">
+            <div className="col-12 col-sm-6">
+              <BloodGroupSelect label="Blood group" value={formData.bloodGroup} onChange={(e) => change('bloodGroup', e.target.value)} required />
+              {errors.bloodGroup && <div className="text-danger small mt-1">{errors.bloodGroup}</div>}
+            </div>
+            <div className="col-12 col-sm-6">
+              <FormInput label="Units needed" name="units" type="number" min="1" max="10" value={formData.units} onChange={(e) => change('units', e.target.value)} error={errors.units} required />
+            </div>
+            <div className="col-12 col-md-7">
+              <FormInput label="Hospital" name="hospital" placeholder="Hospital name" value={formData.hospital} onChange={(e) => change('hospital', e.target.value)} error={errors.hospital} required />
+            </div>
+            <div className="col-12 col-md-5">
+              <FormInput label="City" name="city" placeholder="City" value={formData.city} onChange={(e) => change('city', e.target.value)} error={errors.city} required />
+            </div>
+            <div className="col-12 col-md-6">
+              <FormInput label="Required date" name="requiredDate" type="date" min={today} value={formData.requiredDate} onChange={(e) => change('requiredDate', e.target.value)} error={errors.requiredDate} required />
+            </div>
+            <div className="col-12 col-md-6">
+              <UrgencySelector value={formData.urgency} onChange={(value) => change('urgency', value)} />
+            </div>
+            <div className="col-12">
+              <FormInput label="Contact phone" name="contactPhone" type="tel" placeholder="Phone number" value={formData.contactPhone} onChange={(e) => change('contactPhone', e.target.value)} error={errors.contactPhone} required />
+            </div>
+          </div>
+          <button className="btn btn-blood-primary w-100 py-3 mt-4" type="submit" disabled={loading}>
+            {loading ? <><span className="spinner-border spinner-border-sm me-2" />Creating request…</> : 'Submit blood request'}
+          </button>
+        </form>
+      </section>
+    </DashboardLayout>
+  );
 }

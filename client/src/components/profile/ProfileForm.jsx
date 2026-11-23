@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Alert from '../Alert';
 
 const toFormState = (data = {}) => {
   const normalized = { ...data };
@@ -53,6 +54,7 @@ export default function ProfileForm({ title, subtitle, initialData, fieldsConfig
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
   const [errors, setErrors] = useState({});
+  const [statusAlert, setStatusAlert] = useState(null);
 
   useEffect(() => {
     if (initialData) {
@@ -68,24 +70,41 @@ export default function ProfileForm({ title, subtitle, initialData, fieldsConfig
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setStatusAlert(null);
     if (validate) {
       const { isValid, errs } = validate(formData);
       if (!isValid) { setErrors(errs); return; }
     }
-    const success = await onSave(formData);
-    if (success) setIsEditing(false);
+    const result = await onSave(formData);
+    if (result && typeof result === 'object') {
+      setStatusAlert({ type: result.success ? 'success' : 'error', message: result.message });
+      if (result.success) setIsEditing(false);
+    } else if (result) {
+      setStatusAlert({ type: 'success', message: 'Profile updated successfully.' });
+      setIsEditing(false);
+    } else {
+      setStatusAlert({ type: 'error', message: 'Unable to update profile. Please verify your details.' });
+    }
   };
 
   return (
     <div className="profile-container py-4">
       <div className="profile-card form-animate">
+        {statusAlert && (
+          <Alert
+            type={statusAlert.type}
+            message={statusAlert.message}
+            onClose={() => setStatusAlert(null)}
+            autoDismiss={5000}
+          />
+        )}
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
           <div>
             <h1 className="h4 fw-bold mb-1 text-dark">{title}</h1>
             <p className="text-muted small mb-0">{subtitle}</p>
           </div>
           {!isEditing && (
-            <button type="button" className="btn btn-sm btn-blood-primary d-flex align-items-center gap-2" onClick={() => setIsEditing(true)}>
+            <button type="button" className="btn btn-sm btn-blood-primary d-flex align-items-center gap-2" onClick={() => { setIsEditing(true); setStatusAlert(null); }}>
               <i className="bi bi-pencil-square"></i><span>Edit Profile</span>
             </button>
           )}

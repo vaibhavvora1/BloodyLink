@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Modal } from 'react-bootstrap';
-import { toast } from 'react-toastify';
 import api from '../../services/api';
 import StockSkeleton from '../../components/stock/StockSkeleton';
 import StatusBadge from '../../components/common/StatusBadge';
 import AdminDonationRequests from '../../components/admin/AdminDonationRequests';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import StatsGrid from '../../components/common/StatsGrid';
+import Alert from '../../components/Alert';
 
 const adminNavItems = [
   { label: 'Dashboard', icon: 'bi-speedometer2', to: '/admin/dashboard?section=dashboard', active: (location) => location.pathname === '/admin/dashboard' && (new URLSearchParams(location.search).get('section') || 'dashboard') === 'dashboard' },
@@ -35,7 +35,8 @@ function FilterBar({ filters, setFilters }) {
 export default function AdminDashboard() {
   const [params] = useSearchParams();
   const section = params.get('section') || 'dashboard';
-  const [filters, setFilters] = useState({ status: '', bloodGroup: '', city: '' }); const [offerStatus, setOfferStatus] = useState('');
+  const [filters, setFilters] = useState({ status: '', bloodGroup: '', city: '' });
+  const [offerStatus, setOfferStatus] = useState('');
   const [stats, setStats] = useState(null);
   const [requests, setRequests] = useState([]);
   const [offers, setOffers] = useState([]);
@@ -46,6 +47,7 @@ export default function AdminDashboard() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [actionAlert, setActionAlert] = useState(null);
   const [scheduleMatch, setScheduleMatch] = useState(null);
   const [scheduleForm, setScheduleForm] = useState({ date: '', time: '', place: '', hospital: '', address: '', contactPerson: '', instructions: '', messageTemplate });
   const [hospitalForm, setHospitalForm] = useState(emptyHospital);
@@ -76,9 +78,16 @@ export default function AdminDashboard() {
 
   useEffect(() => { loadData(); }, [loadData]);
 
-  const act = async (fn, success) => {
-    try { await fn(); toast.success(success); await loadData(); }
-    catch (err) { toast.error(err.response?.data?.message || 'The action could not be completed.'); }
+  const act = async (fn, successMessage) => {
+    setActionAlert(null);
+    try {
+      await fn();
+      setActionAlert({ type: 'success', message: successMessage });
+      await loadData();
+    } catch (err) {
+      const msg = err.response?.data?.message || 'The action could not be completed. Please try again.';
+      setActionAlert({ type: 'error', message: msg });
+    }
   };
 
   const openSchedule = (match) => {
@@ -88,23 +97,39 @@ export default function AdminDashboard() {
   };
 
   const approve = async (match) => {
-    try { await api.updateMatchStatus(match._id, 'Approved'); openSchedule(match); toast.success('Match approved. Add schedule details to notify both people.'); await loadData(); }
-    catch (err) { toast.error(err.response?.data?.message || 'Unable to approve this match.'); }
+    try {
+      await api.updateMatchStatus(match._id, 'Approved');
+      openSchedule(match);
+      setActionAlert({ type: 'success', message: 'Match approved. Add schedule details to notify both people.' });
+      await loadData();
+    } catch (err) {
+      setActionAlert({ type: 'error', message: err.response?.data?.message || 'Unable to approve this match.' });
+    }
   };
+
   const submitSchedule = async (event) => {
     event.preventDefault();
-    try { await api.scheduleMatch(scheduleMatch._id, scheduleForm); toast.success('Scheduled. Both people have been notified.'); setScheduleMatch(null); await loadData(); }
-    catch (err) { toast.error(err.response?.data?.message || 'Unable to schedule this match.'); }
+    try {
+      await api.scheduleMatch(scheduleMatch._id, scheduleForm);
+      setActionAlert({ type: 'success', message: 'Scheduled. Both people have been notified.' });
+      setScheduleMatch(null);
+      await loadData();
+    } catch (err) {
+      setActionAlert({ type: 'error', message: err.response?.data?.message || 'Unable to schedule this match.' });
+    }
   };
+
   const saveHospital = async (event) => {
     event.preventDefault();
     await act(() => editingHospitalId ? api.updateHospital(editingHospitalId, hospitalForm) : api.createHospital(hospitalForm), editingHospitalId ? 'Hospital updated.' : 'Hospital added.');
     setHospitalForm(emptyHospital); setEditingHospitalId(null);
   };
+
   const title = ({ dashboard: 'Dashboard', requests: 'Requests & Matches', donors: 'Donors', patients: 'Patients', hospitals: 'Hospitals', messages: 'Messages', settings: 'Settings' })[section] || 'Dashboard';
 
   return <DashboardLayout title={title} roleLabel="Admin workspace" navItems={adminNavItems} onRefresh={loadData} loading={loading}>
-      {error && <div className="alert alert-danger">{error}</div>}
+      {actionAlert && <Alert type={actionAlert.type} message={actionAlert.message} onClose={() => setActionAlert(null)} autoDismiss={5000} />}
+      {error && <Alert type="error" message={error} onClose={() => setError('')} />}
       {loading ? <StockSkeleton count={4} /> : <>
         {section === 'dashboard' && <>
           <StatsGrid stats={[

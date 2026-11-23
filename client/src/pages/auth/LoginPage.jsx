@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { toast } from 'react-toastify';
 import { useAuth } from '../../context/AuthContext';
 import FormInput from '../../components/forms/FormInput';
 import PasswordInput from '../../components/forms/PasswordInput';
+import Alert from '../../components/Alert';
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({ email: '', password: '', role: 'donor' });
   const [errors, setErrors] = useState({});
+  const [authAlert, setAuthAlert] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -28,6 +29,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setAuthAlert(null);
     if (!validate() || submitting) return;
 
     try {
@@ -36,7 +38,6 @@ export default function LoginPage() {
         email: formData.email,
         password: formData.password
       });
-      toast.success(`Welcome back, ${res.user.name}!`);
 
       const from = location.state?.from?.pathname;
       if (from) {
@@ -47,8 +48,8 @@ export default function LoginPage() {
         navigate('/donor/dashboard', { replace: true });
       }
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'Invalid email or password';
-      toast.error(msg);
+      const msg = err.response?.data?.message || 'Invalid email or password.';
+      setAuthAlert({ type: 'error', message: msg });
     } finally {
       setSubmitting(false);
     }
@@ -70,6 +71,14 @@ export default function LoginPage() {
           <h1 className="h3 fw-bold mb-1">Welcome Back</h1>
           <p className="text-muted small">Sign in to your Bloodlink account</p>
         </div>
+
+        {authAlert && (
+          <Alert
+            type={authAlert.type}
+            message={authAlert.message}
+            onClose={() => setAuthAlert(null)}
+          />
+        )}
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="mb-3">

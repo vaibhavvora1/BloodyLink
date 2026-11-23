@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { toast } from 'react-toastify';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import ProfileForm from '../../components/profile/ProfileForm';
 import StockSkeleton from '../../components/stock/StockSkeleton';
 import DashboardLayout from '../../components/layout/DashboardLayout';
+import Alert from '../../components/Alert';
 
 const patientNavItems = [
   { label: 'Dashboard', icon: 'bi-speedometer2', to: '/patient/dashboard' },
@@ -49,12 +49,19 @@ export default function PatientProfile() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
+  const fetchProfile = () => {
+    setLoading(true);
+    setLoadError('');
     api.getPatientProfile()
       .then((res) => setProfile(res.data))
-      .catch((err) => toast.error(err.response?.data?.message || 'Failed to load profile.'))
+      .catch((err) => setLoadError(err.response?.data?.message || 'Failed to load patient profile.'))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    fetchProfile();
   }, []);
 
   const validate = (formData) => {
@@ -90,11 +97,10 @@ export default function PatientProfile() {
       const res = await api.updatePatientProfile(payload);
       setProfile(res.data);
       updateUser({ name: res.data.name, bloodGroup: res.data.bloodGroup, city: res.data.city });
-      toast.success('Patient profile updated successfully.');
-      return true;
+      return { success: true, message: 'Patient profile updated successfully.' };
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update profile.');
-      return false;
+      const msg = err.response?.data?.message || 'Failed to update patient profile. Please check your entries.';
+      return { success: false, message: msg };
     } finally {
       setIsSaving(false);
     }
@@ -106,6 +112,12 @@ export default function PatientProfile() {
 
   return (
     <DashboardLayout title="Patient profile" roleLabel="Patient workspace" navItems={patientNavItems}>
+      {loadError && (
+        <Alert type="error" message={loadError} onClose={() => setLoadError('')}>
+          {loadError}
+          <button type="button" className="btn btn-sm btn-outline-danger ms-3" onClick={fetchProfile}>Retry</button>
+        </Alert>
+      )}
       <ProfileForm
         title="Patient Profile & Medical Contact"
         subtitle="Maintain current emergency contact and hospital details for blood requisition"
