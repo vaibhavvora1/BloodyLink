@@ -1,5 +1,6 @@
 @import './variables.css';
 @import './alert.css';
+@import './pagination.css';
 
 * {
   box-sizing: border-box;

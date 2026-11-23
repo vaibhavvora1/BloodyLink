@@ -177,9 +177,15 @@ router.get('/stock', asyncHandler(async (req, res) => {
     if (!ranges[req.query.status]) return sendResponse(res, 400, false, 'Invalid stock status.');
     filter.availableUnits = ranges[req.query.status];
   }
-  const items = await BloodStock.find(filter).select('bloodGroup availableUnits incomingUnits updatedAt updatedBy').sort({ bloodGroup: 1 }).lean();
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(20, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
+  const skip = (page - 1) * limit;
+  const [items, total] = await Promise.all([
+    BloodStock.find(filter).select('bloodGroup availableUnits incomingUnits updatedAt updatedBy').sort({ bloodGroup: 1 }).skip(skip).limit(limit).lean(),
+    BloodStock.countDocuments(filter)
+  ]);
   const stock = items.map((item) => ({ ...item, status: stockStatus(item.availableUnits) }));
-  return sendResponse(res, 200, true, 'Blood stock', stock);
+  return sendResponse(res, 200, true, 'Blood stock', { items: stock, total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) });
 }));
 router.post('/stock', asyncHandler(async (req, res) => {
   const { bloodGroup, units } = req.body || {};
