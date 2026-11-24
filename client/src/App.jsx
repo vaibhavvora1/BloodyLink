@@ -3,7 +3,9 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ToastContainer } from 'react-toastify';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import SmoothScroll from './components/common/SmoothScroll';
+import ScrollToTop from './components/ScrollToTop';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import ProtectedRoute from './components/common/ProtectedRoute';
@@ -71,17 +73,20 @@ function AnimatedRoutes() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <SmoothScroll>
-        <BrowserRouter>
-          <div className="d-flex flex-column min-vh-100">
-            <Navbar />
-            <AnimatedRoutes />
-            <Footer />
-          </div>
-          <ToastContainer position="top-right" autoClose={4000} hideProgressBar theme="colored" />
-        </BrowserRouter>
-      </SmoothScroll>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <SmoothScroll>
+          <BrowserRouter>
+            <div className="d-flex flex-column min-vh-100">
+              <Navbar />
+              <AnimatedRoutes />
+              <Footer />
+            </div>
+            <ScrollToTop />
+            <ToastContainer position="top-right" autoClose={4000} hideProgressBar theme="colored" />
+          </BrowserRouter>
+        </SmoothScroll>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

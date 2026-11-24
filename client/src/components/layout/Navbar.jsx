@@ -1,14 +1,19 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import ThemeToggle from '../ThemeToggle';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
-  if (user?.role === 'admin') return null;
+
   const close = () => setIsOpen(false);
-  const signOut = async () => { await logout(); close(); navigate('/'); };
+  const signOut = async () => {
+    await logout();
+    close();
+    navigate('/');
+  };
 
   return (
     <nav className="navbar navbar-expand-lg sticky-top glass-navbar py-3">
@@ -35,8 +40,13 @@ export default function Navbar() {
               <li className="nav-item"><NavLink className="nav-link text-dark fw-medium" to="/patient/request" onClick={close}>Request Blood</NavLink></li>
               <li className="nav-item"><NavLink className="nav-link text-dark fw-medium" to="/patient/profile" onClick={close}>Profile</NavLink></li>
             </>}
+            {user?.role === 'admin' && <>
+              <li className="nav-item"><NavLink className="nav-link text-dark fw-medium" to="/admin/dashboard" onClick={close}>Dashboard</NavLink></li>
+              <li className="nav-item"><NavLink className="nav-link text-dark fw-medium" to="/admin/blood-stock" onClick={close}>Blood Stock</NavLink></li>
+            </>}
           </ul>
           <div className="d-flex align-items-center gap-2">
+            <ThemeToggle />
             {isAuthenticated ? <>
               <span className="badge bg-light text-dark border px-3 py-2 rounded-pill"><i className="bi bi-person-fill me-1 text-danger" />{user?.name}</span>
               <button className="btn btn-sm btn-outline-secondary rounded-pill" onClick={signOut}><i className="bi bi-box-arrow-right me-1" />Logout</button>

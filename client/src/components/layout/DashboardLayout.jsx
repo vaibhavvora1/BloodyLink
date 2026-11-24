@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import ThemeToggle from '../ThemeToggle';
 
 function SidebarContent({ navItems, roleLabel, onNavigate }) {
   const location = useLocation();
@@ -113,12 +114,15 @@ export default function DashboardLayout({ title, roleLabel, navItems, children, 
             <span>Menu</span>
           </button>
           <h1>{title}</h1>
-          {onRefresh && (
-            <button type="button" className="btn btn-outline-secondary dashboard-refresh" onClick={onRefresh} disabled={loading}>
-              <i className="bi bi-arrow-clockwise" aria-hidden="true" />
-              <span>Refresh</span>
-            </button>
-          )}
+          <div className="d-flex align-items-center gap-2">
+            <ThemeToggle />
+            {onRefresh && (
+              <button type="button" className="btn btn-outline-secondary dashboard-refresh" onClick={onRefresh} disabled={loading}>
+                <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+                <span>Refresh</span>
+              </button>
+            )}
+          </div>
         </header>
         <main className="dashboard-main">{children}</main>
       </div>

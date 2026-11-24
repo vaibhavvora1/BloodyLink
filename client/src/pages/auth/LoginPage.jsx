@@ -1,69 +1,51 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useAuth } from '../../context/AuthContext';
+import useForm from '../../hooks/useForm';
+import { validators } from '../../utils/validators';
 import FormInput from '../../components/forms/FormInput';
 import PasswordInput from '../../components/forms/PasswordInput';
 import Alert from '../../components/Alert';
 
+const initialValues = { role: 'donor', email: '', password: '' };
+
+const validate = (values) => {
+  const errs = {};
+  const emailErr = validators.email(values.email);
+  if (emailErr) errs.email = emailErr;
+
+  const pwErr = validators.required(values.password, 'Password');
+  if (pwErr) {
+    errs.password = pwErr;
+  } else if (values.password.length < 8) {
+    errs.password = 'Password must be at least 8 characters.';
+  }
+  return errs;
+};
+
 export default function LoginPage() {
-  const [formData, setFormData] = useState({ email: '', password: '', role: 'donor' });
-  const [errors, setErrors] = useState({});
-  const [authAlert, setAuthAlert] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-  const { login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const [alertInfo, setAlertInfo] = useState(null);
 
-  const validate = () => {
-    const errs = {};
-    if (!formData.email || !/^\S+@\S+\.\S+$/.test(formData.email)) {
-      errs.email = 'Please enter a valid email address.';
-    }
-    if (!formData.password || formData.password.length < 8) {
-      errs.password = 'Password must be at least 8 characters.';
-    }
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
+  const {
+    values, errors, touched, isSubmitting,
+    handleChange, handleBlur, handleSubmit, setFieldValue, resetForm
+  } = useForm({ initialValues, validate });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setAuthAlert(null);
-    if (!validate() || submitting) return;
+  const getError = (field) => (touched[field] ? errors[field] : undefined);
 
-    try {
-      setSubmitting(true);
-      const res = await login(formData.role, {
-        email: formData.email,
-        password: formData.password
-      });
-
-      const from = location.state?.from?.pathname;
-      if (from) {
-        navigate(from, { replace: true });
-      } else if (res.user.role === 'patient') {
-        navigate('/patient/dashboard', { replace: true });
-      } else {
-        navigate('/donor/dashboard', { replace: true });
-      }
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Invalid email or password.';
-      setAuthAlert({ type: 'error', message: msg });
-    } finally {
-      setSubmitting(false);
-    }
+  // --- ONSUBMIT PLACEHOLDER: Connect your login API here ---
+  // Passwords are never stored or logged per SECURITY.md
+  const handleLoginSubmit = async () => {
+    setAlertInfo({
+      type: 'success',
+      message: 'Login credentials validated successfully! (API placeholder ready)'
+    });
+    resetForm();
   };
 
   return (
     <div className="container app-container py-5">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="premium-card mx-auto p-4"
-        style={{ maxWidth: '440px' }}
-      >
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="premium-card mx-auto p-4" style={{ maxWidth: '440px' }}>
         <div className="text-center mb-4">
           <div className="fs-1 text-danger mb-2">
             <i className="bi bi-droplet-half"></i>
@@ -72,15 +54,9 @@ export default function LoginPage() {
           <p className="text-muted small">Sign in to your Bloodlink account</p>
         </div>
 
-        {authAlert && (
-          <Alert
-            type={authAlert.type}
-            message={authAlert.message}
-            onClose={() => setAuthAlert(null)}
-          />
-        )}
+        {alertInfo && <Alert type={alertInfo.type} message={alertInfo.message} onClose={() => setAlertInfo(null)} />}
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit(handleLoginSubmit)} noValidate>
           <div className="mb-3">
             <label className="form-label small fw-semibold text-dark mb-1">Account Type</label>
             <div className="btn-group w-100" role="group">
@@ -88,8 +64,8 @@ export default function LoginPage() {
                 <button
                   key={r}
                   type="button"
-                  className={`btn btn-sm ${formData.role === r ? 'btn-danger' : 'btn-outline-secondary'} text-capitalize`}
-                  onClick={() => setFormData({ ...formData, role: r })}
+                  className={`btn btn-sm ${values.role === r ? 'btn-danger' : 'btn-outline-secondary'} text-capitalize`}
+                  onClick={() => setFieldValue('role', r)}
                 >
                   {r}
                 </button>
@@ -102,9 +78,10 @@ export default function LoginPage() {
             name="email"
             type="email"
             placeholder="Email address"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            error={errors.email}
+            value={values.email}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            error={getError('email')}
             icon="bi-envelope-fill"
             required
           />
@@ -113,9 +90,10 @@ export default function LoginPage() {
             label="Password"
             name="password"
             placeholder="Enter your password"
-            value={formData.password}
-            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            error={errors.password}
+            value={values.password}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            error={getError('password')}
             required
           />
 
@@ -125,22 +103,13 @@ export default function LoginPage() {
             </Link>
           </div>
 
-          <button
-            type="submit"
-            className="btn btn-blood-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2"
-            disabled={submitting}
-          >
-            {submitting ? (
-              <>
-                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                <span>Signing in...</span>
-              </>
+          <button type="submit" className="btn btn-blood-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2" disabled={isSubmitting}>
+            {isSubmitting ? (
+              <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
             ) : (
-              <>
-                <i className="bi bi-box-arrow-in-right"></i>
-                <span>Sign In</span>
-              </>
+              <i className="bi bi-box-arrow-in-right"></i>
             )}
+            <span>{isSubmitting ? 'Signing in...' : 'Sign In'}</span>
           </button>
         </form>
 

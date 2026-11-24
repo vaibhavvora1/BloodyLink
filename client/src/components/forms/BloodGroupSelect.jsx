@@ -8,6 +8,7 @@ export default function BloodGroupSelect({
   name,
   value,
   onChange,
+  onBlur,
   error,
   required = false,
   includeAllOption = false,
@@ -27,6 +28,7 @@ export default function BloodGroupSelect({
         name={name}
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
         required={required}
         className={`form-select ${error ? 'is-invalid' : ''}`}
         aria-invalid={!!error}
@@ -38,7 +40,7 @@ export default function BloodGroupSelect({
           </option>
         ))}
       </select>
-      {error && <div className="text-danger small mt-1">{error}</div>}
+      {error && <div className="invalid-feedback d-block small mt-1">{error}</div>}
     </div>
   );
 }

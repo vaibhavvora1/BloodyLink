@@ -7,6 +7,7 @@ export default function FormInput({
   type = 'text',
   value,
   onChange,
+  onBlur,
   placeholder,
   error,
   helperText,
@@ -36,6 +37,7 @@ export default function FormInput({
           type={type}
           value={value}
           onChange={onChange}
+          onBlur={onBlur}
           placeholder={placeholder}
           min={min}
           max={max}
@@ -46,7 +48,7 @@ export default function FormInput({
         />
       </div>
       {error ? (
-        <div id={`${inputId}-error`} className="text-danger small mt-1">
+        <div id={`${inputId}-error`} className="invalid-feedback d-block small mt-1">
           {error}
         </div>
       ) : helperText ? (

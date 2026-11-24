@@ -1,6 +1,8 @@
 @import './variables.css';
+@import './theme.css';
 @import './alert.css';
 @import './pagination.css';
+@import './scrollToTop.css';
 
 * {
   box-sizing: border-box;

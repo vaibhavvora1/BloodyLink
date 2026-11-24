@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import useToggle from '../../hooks/useToggle';
 
 export default function PasswordInput({
   label = 'Password',
@@ -6,12 +7,13 @@ export default function PasswordInput({
   name = 'password',
   value,
   onChange,
+  onBlur,
   placeholder = '••••••••',
   error,
   helperText,
   required = false
 }) {
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, togglePassword] = useToggle(false);
 
   return (
     <div className="mb-3 text-start">
@@ -30,6 +32,7 @@ export default function PasswordInput({
           type={showPassword ? 'text' : 'password'}
           value={value}
           onChange={onChange}
+          onBlur={onBlur}
           placeholder={placeholder}
           required={required}
           className={`form-control border-start-0 border-end-0 ${error ? 'is-invalid' : ''}`}
@@ -39,14 +42,14 @@ export default function PasswordInput({
         <button
           type="button"
           className="btn btn-outline-secondary border-start-0 bg-white text-muted"
-          onClick={() => setShowPassword(!showPassword)}
+          onClick={() => togglePassword()}
           aria-label={showPassword ? 'Hide password' : 'Show password'}
         >
           <i className={`bi ${showPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'}`}></i>
         </button>
       </div>
       {error ? (
-        <div id={`${id}-error`} className="text-danger small mt-1">{error}</div>
+        <div id={`${id}-error`} className="invalid-feedback d-block small mt-1">{error}</div>
       ) : helperText ? (
         <div id={`${id}-help`} className="text-muted small mt-1">{helperText}</div>
       ) : null}
