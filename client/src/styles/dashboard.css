@@ -77,7 +77,6 @@ html, body, #root { max-width: 100%; overflow-x: hidden; }
 .stats-empty { border: 1px dashed var(--bl-border); border-radius: 16px; background: #fff; padding: 24px; text-align: center; color: var(--bl-text-muted); }
 .table-responsive { max-width: 100%; }
 .table-responsive table { min-width: 720px; }
-.dashboard-main .btn { min-height: 44px; }
 .dashboard-request-card { max-width: 680px; }
 .dashboard-offer-filter { max-width: 190px; }
 .stat-card-loading { overflow: hidden; }

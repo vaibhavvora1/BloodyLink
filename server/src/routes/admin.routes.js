@@ -14,6 +14,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendResponse } from '../utils/response.js';
 import { hospitalCreateSchema, hospitalUpdateSchema } from '../utils/authValidation.js';
 import { stockStatus } from '../services/bloodStock.service.js';
+import { recordActivity } from '../services/activityLog.service.js';
 
 const router = Router();
 router.use(authenticate, authorize('admin'));
@@ -129,8 +130,10 @@ router.patch('/matches/:id/status', asyncHandler(async (req, res) => {
   match.statusHistory.push({ status, actorRole: 'admin' });
   if (status === 'Rejected') match.rejectionReason = String(rejectionReason).slice(0, 500);
   await match.save();
+  await recordActivity({ userId: req.user.id, role: 'admin', action: 'donation.scheduled', req });
   if (match.requestId) await BloodRequest.findByIdAndUpdate(match.requestId, { $set: { status }, $push: { statusHistory: { status, actorRole: 'admin' } } });
   if (status === 'Completed') await Donor.findByIdAndUpdate(match.donorId, { $set: { lastDonationDate: match.appointment?.date || new Date() } });
+  if (status === 'Completed') await recordActivity({ userId: req.user.id, role: 'admin', action: 'donation.confirmed', req });
   return sendResponse(res, 200, true, `Match ${status.toLowerCase()}`, match);
 }));
 

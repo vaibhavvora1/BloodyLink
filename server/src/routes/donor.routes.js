@@ -11,6 +11,7 @@ import { donorAvailabilitySchema, donorProfileUpdateSchema } from '../utils/auth
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendResponse } from '../utils/response.js';
 import { MIN_DONATION_INTERVAL_DAYS } from '../config/donationPolicy.js';
+import { recordActivity } from '../services/activityLog.service.js';
 
 const router = Router();
 router.use(authenticate, authorize('donor'));
@@ -35,6 +36,7 @@ router.put('/profile', validateBody(donorProfileUpdateSchema), asyncHandler(asyn
   if (update.weight === '') update.weight = null;
   const donor = await Donor.findByIdAndUpdate(req.user.id, { $set: update }, { new: true, runValidators: true }).select(PROFILE_FIELDS).lean();
   if (!donor) return sendResponse(res, 404, false, 'Donor not found');
+  await recordActivity({ userId: req.user.id, role: 'donor', action: 'profile.updated', req });
   return sendResponse(res, 200, true, 'Profile updated successfully', donorProfileData(donor));
 }));
 

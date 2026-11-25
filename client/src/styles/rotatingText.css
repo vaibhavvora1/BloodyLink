@@ -1,0 +1,26 @@
+.rotating-text-wrapper {
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+  height: 1.35em;
+  position: relative;
+}
+
+.rotating-text-inner {
+  display: inline-flex;
+  flex-direction: column;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rotating-text-item {
+  display: inline-block;
+  height: 1.35em;
+  line-height: 1.35em;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+[data-bs-theme="dark"] .rotating-text-item {
+  color: var(--color-accent);
+}

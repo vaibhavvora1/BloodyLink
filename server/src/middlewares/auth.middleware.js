@@ -21,7 +21,7 @@ export const authenticate = asyncHandler(async (req, res, next) => {
   if (!Account || !payload.id) return sendResponse(res, 401, false, 'Invalid access token');
 
   const account = await Account.findById(payload.id).select('+refreshTokenHash');
-  if (!account || !account.refreshTokenHash) {
+  if (!account || !account.refreshTokenHash || account.isActive === false || account.isBlocked === true || account.deletedAt) {
     return sendResponse(res, 401, false, 'Session has been revoked');
   }
 

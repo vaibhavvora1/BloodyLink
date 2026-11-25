@@ -13,7 +13,10 @@ const adminNavItems = [
   { label: 'Blood Bank', icon: 'bi-droplet-half', to: '/admin/blood-stock', active: (location) => location.pathname === '/admin/blood-stock' },
   { label: 'Hospitals', icon: 'bi-hospital', to: '/admin/dashboard?section=hospitals' },
   { label: 'Messages', icon: 'bi-chat-left-text', to: '/admin/dashboard?section=messages' },
-  { label: 'Settings', icon: 'bi-gear', to: '/admin/dashboard?section=settings' }
+  { label: 'Settings', icon: 'bi-gear', to: '/admin/dashboard?section=settings' },
+  { label: 'Navbar Manager', icon: 'bi-list', to: '/admin/site/navbar' },
+  { label: 'Footer Manager', icon: 'bi-layout-text-window', to: '/admin/site/footer' },
+  { label: 'Site Config', icon: 'bi-sliders', to: '/admin/site/settings' }
 ];
 
 const groups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];

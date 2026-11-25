@@ -1,3 +1,8 @@
 User-agent: *
-Disallow: /portal-x7k2
+Allow: /
 Disallow: /admin/
+Disallow: /donor/
+Disallow: /patient/
+Disallow: /portal-x7k2
+
+Sitemap: https://bloodlink.org/sitemap.xml

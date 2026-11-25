@@ -10,6 +10,7 @@ import { validateBody } from '../middlewares/validate.middleware.js';
 import { patientProfileUpdateSchema } from '../utils/authValidation.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendResponse } from '../utils/response.js';
+import { recordActivity } from '../services/activityLog.service.js';
 
 const router = Router();
 router.use(authenticate, authorize('patient'));
@@ -30,6 +31,7 @@ router.put('/profile', validateBody(patientProfileUpdateSchema), asyncHandler(as
   if (update.dateOfBirth !== undefined) update.dateOfBirth = update.dateOfBirth ? new Date(update.dateOfBirth) : null;
   const patient = await Patient.findByIdAndUpdate(req.user.id, { $set: update }, { new: true, runValidators: true }).select(PROFILE_FIELDS).lean();
   if (!patient) return sendResponse(res, 404, false, 'Patient not found');
+  await recordActivity({ userId: req.user.id, role: 'patient', action: 'profile.updated', req });
   return sendResponse(res, 200, true, 'Profile updated successfully', patient);
 }));
 
@@ -40,6 +42,7 @@ router.post('/requests', asyncHandler(async (req, res) => {
     return sendResponse(res, 400, false, 'Enter a valid blood group, units, hospital, city, required date and contact phone.');
   }
   const request = await BloodRequest.create({ patientId: req.user.id, bloodGroup, units: count, hospital: hospital.trim(), city: city.trim(), urgency: ['Normal', 'Urgent', 'Immediate'].includes(urgency) ? urgency : 'Urgent', requiredDate: new Date(requiredDate), contactPhone: contactPhone.trim(), statusHistory: [{ status: 'Requested', actorRole: 'patient' }] });
+  await recordActivity({ userId: req.user.id, role: 'patient', action: 'blood_request.created', req });
   return sendResponse(res, 201, true, 'Blood request created', request);
 }));
 

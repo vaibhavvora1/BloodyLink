@@ -18,9 +18,10 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (!isAuthenticated) {
-    const adminPath = import.meta.env.VITE_ADMIN_LOGIN_PATH || '/portal-x7k2';
-    const redirectPath = location.pathname.startsWith('/admin') ? adminPath : '/login';
-    return <Navigate to={redirectPath} state={{ from: location }} replace />;
+    /* Admin routes redirect to 404 so the hidden admin login path is never revealed */
+    const isAdminRoute = location.pathname.startsWith('/admin');
+    const redirectPath = isAdminRoute ? '/page-not-found' : '/login';
+    return <Navigate to={redirectPath} state={isAdminRoute ? undefined : { from: location }} replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(user?.role)) {

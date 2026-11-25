@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useAuth } from '../../context/AuthContext';
+import BrandLogo from '../../components/BrandLogo';
 import useForm from '../../hooks/useForm';
 import { validators } from '../../utils/validators';
 import FormInput from '../../components/forms/FormInput';
@@ -35,30 +37,42 @@ const validate = (values) => {
   return errs;
 };
 
+const roleDashboardMap = {
+  donor: '/donor/dashboard',
+  patient: '/patient/dashboard'
+};
+
 export default function RegisterPage() {
   const [alertInfo, setAlertInfo] = useState(null);
+  const { register } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const selectedRole = new URLSearchParams(location.search).get('role') === 'patient' ? 'patient' : 'donor';
 
   const {
     values, errors, touched, isSubmitting,
-    handleChange, handleBlur, handleSubmit, setFieldValue, resetForm
-  } = useForm({ initialValues, validate });
+    handleChange, handleBlur, handleSubmit, setFieldValue
+  } = useForm({ initialValues: { ...initialValues, role: selectedRole }, validate });
 
   const getError = (field) => (touched[field] ? errors[field] : undefined);
 
-  // --- ONSUBMIT PLACEHOLDER: Connect your registration API here ---
-  // Passwords are never stored or logged per SECURITY.md
-  const handleRegisterSubmit = async () => {
-    setAlertInfo({
-      type: 'success',
-      message: 'Registration form validated successfully! (API placeholder ready)'
-    });
-    resetForm();
+  const handleRegisterSubmit = async (formValues) => {
+    setAlertInfo(null);
+    try {
+      const { confirmPassword, role, ...payload } = formValues;
+      await register(role, payload);
+      navigate(roleDashboardMap[role] || '/', { replace: true });
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Registration failed. Please try again.';
+      setAlertInfo({ type: 'error', message: msg });
+    }
   };
 
   return (
     <div className="container app-container py-5">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="premium-card mx-auto p-4" style={{ maxWidth: '520px' }}>
         <div className="text-center mb-4">
+          <div className="d-flex justify-content-center mb-2"><BrandLogo height={64} /></div>
           <h1 className="h3 fw-bold mb-1">Create an Account</h1>
           <p className="text-muted small">Join Bloodlink to save lives or request urgent blood</p>
         </div>
@@ -76,7 +90,7 @@ export default function RegisterPage() {
                   className={`btn btn-sm ${values.role === r ? 'btn-danger' : 'btn-outline-secondary'} text-capitalize`}
                   onClick={() => setFieldValue('role', r)}
                 >
-                  <i className={`bi ${r === 'donor' ? 'bi-heart-fill' : 'bi-hospital-fill'} me-1`}></i>
+                  <i className={`bi ${r === 'donor' ? 'bi-heart-fill' : 'bi-hospital-fill'} me-1`} />
                   {r === 'donor' ? 'Blood Donor' : 'Patient'}
                 </button>
               ))}
@@ -118,9 +132,9 @@ export default function RegisterPage() {
           <PasswordInput label="Create Password" name="password" placeholder="Min 8 chars, 1 uppercase, 1 lowercase, 1 number" value={values.password} onChange={handleChange} onBlur={handleBlur} error={getError('password')} required />
           <PasswordInput label="Confirm Password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" value={values.confirmPassword} onChange={handleChange} onBlur={handleBlur} error={getError('confirmPassword')} required />
 
-          <button type="submit" className="btn btn-blood-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2 mt-3" disabled={isSubmitting}>
-            {isSubmitting ? <span className="spinner-border spinner-border-sm" role="status"></span> : null}
-            <span>{isSubmitting ? 'Validating...' : 'Complete Registration'}</span>
+          <button type="submit" className="btn btn-blood-primary btn-shine-sweep w-100 py-2 d-flex align-items-center justify-content-center gap-2 mt-3" disabled={isSubmitting}>
+            {isSubmitting ? <span className="spinner-border spinner-border-sm" role="status" /> : null}
+            <span>{isSubmitting ? 'Creating account...' : 'Complete Registration'}</span>
           </button>
         </form>
 

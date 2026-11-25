@@ -16,12 +16,15 @@
     "bootstrap": "^5.3.3",
     "bootstrap-icons": "^1.11.3",
     "framer-motion": "^11.18.2",
+    "gsap": "^3.15.1",
     "lenis": "^1.1.18",
     "react": "^18.3.1",
     "react-bootstrap": "^2.10.9",
     "react-dom": "^18.3.1",
+    "react-helmet-async": "^3.2.0",
     "react-router-dom": "^6.28.2",
     "react-toastify": "^11.0.3",
+    "recharts": "^3.11.1",
     "three": "^0.172.0"
   },
   "devDependencies": {

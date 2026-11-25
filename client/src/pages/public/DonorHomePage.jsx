@@ -1,8 +1,45 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import GlareCard from '../../components/ui/GlareCard';
+import AnimatedContent from '../../components/ui/AnimatedContent';
 
 export default function DonorHomePage() {
   const { user } = useAuth();
-  return <div className="container app-container py-5"><section className="premium-card text-center mx-auto p-5" style={{ maxWidth: 680 }}><i className="bi bi-shield-lock-fill text-danger display-5" /><h1 className="h3 fw-bold mt-3">Find a donor</h1><p className="text-muted">Donor identities and contact details are private until a match is approved. Sign in as a patient to view available offers and send a request.</p>{user?.role === 'patient' ? <Link to="/patient/dashboard" className="btn btn-blood-primary">View available offers</Link> : <div className="d-flex justify-content-center gap-2"><Link to="/login" className="btn btn-blood-secondary">Login</Link><Link to="/register" className="btn btn-blood-primary">Create account</Link></div>}</section></div>;
+  return (
+    <div className="container app-container py-5">
+      <AnimatedContent>
+        <GlareCard className="text-center mx-auto p-4 p-md-5 overflow-hidden" style={{ maxWidth: 680 }}>
+          <img
+            src="/BLOOD DONATION.webp"
+            alt="Voluntary Blood Donors"
+            width="505"
+            height="612"
+            loading="lazy"
+            decoding="async"
+            className="img-fluid rounded-3 mb-4 shadow-sm w-100"
+            style={{ maxWidth: '100%', height: 'auto', maxHeight: '220px', objectFit: 'cover' }}
+          />
+          <h1 className="h3 fw-bold mb-2">Find Verified Donors</h1>
+          <p className="text-muted mb-4">
+            Donor identities and contact numbers remain securely masked until an emergency match is validated by hospital coordinators.
+          </p>
+          {user?.role === 'patient' ? (
+            <Link to="/patient/dashboard" className="btn btn-blood-primary btn-shine-sweep px-4 py-2">
+              View Available Offers
+            </Link>
+          ) : (
+            <div className="d-flex justify-content-center gap-3">
+              <Link to="/login" className="btn btn-blood-secondary px-4 py-2">
+                Login
+              </Link>
+              <Link to="/register" className="btn btn-blood-primary btn-shine-sweep px-4 py-2">
+                Create Account
+              </Link>
+            </div>
+          )}
+        </GlareCard>
+      </AnimatedContent>
+    </div>
+  );
 }

@@ -1,0 +1,11 @@
+.site-settings { max-width: 1180px; margin: 0 auto; }
+.settings-header, .settings-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+.settings-tabs { gap: 8px; overflow-x: auto; flex-wrap: nowrap; margin-bottom: 20px; padding-bottom: 4px; }
+.settings-tabs .nav-link { white-space: nowrap; color: var(--color-text); border: 1px solid var(--color-border); background: var(--color-surface); }
+.settings-tabs .nav-link.active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.settings-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 24px; }
+.settings-list-row { display: flex; align-items: flex-start; gap: 12px; border-top: 1px solid var(--color-border); padding: 14px 0; }
+.settings-image-preview { max-width: 150px; max-height: 64px; object-fit: contain; border: 1px solid var(--color-border); border-radius: 8px; padding: 4px; }
+.settings-preview { border: 1px dashed var(--color-border); border-radius: 10px; padding: 12px; min-height: 44px; }
+.settings-actions { justify-content: flex-start; margin: 20px 0 32px; }
+@media (max-width: 575.98px) { .settings-card { padding: 16px; } .settings-header { align-items: flex-start; flex-direction: column; } .settings-list-row { flex-direction: column; } .settings-actions { flex-wrap: wrap; } }

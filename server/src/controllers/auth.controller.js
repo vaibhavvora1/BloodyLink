@@ -18,6 +18,7 @@ import {
   signRefreshToken,
   verifyRefreshToken
 } from '../utils/token.js';
+import { recordActivity } from '../services/activityLog.service.js';
 
 const rejectInvalidLogin = (res) => sendResponse(res, 401, false, INVALID_LOGIN_MESSAGE);
 
@@ -34,6 +35,7 @@ export const register = (role) => asyncHandler(async (req, res) => {
     role
   });
   const session = await issueSession(account, res);
+  await recordActivity({ userId: account._id, role, action: 'auth.registered', req });
   return sendResponse(res, 201, true, 'Account created', session);
 });
 
@@ -47,13 +49,18 @@ export const login = (role) => asyncHandler(async (req, res) => {
     : await bcrypt.compare(req.body.password, await fallbackPasswordHash());
 
   const isLocked = account?.lockUntil && account.lockUntil.getTime() > Date.now();
-  if (!account || isLocked || !passwordMatches) {
+  const isUnavailable = account && (account.isActive === false || account.isBlocked === true || account.deletedAt);
+  if (!account || isLocked || isUnavailable || !passwordMatches) {
     if (account && !isLocked && !passwordMatches) await setFailedLogin(Account, account);
+    await recordActivity({ userId: account?._id || null, role, action: 'auth.login.failure', req });
     return rejectInvalidLogin(res);
   }
 
-  await Account.updateOne({ _id: account._id }, { $set: { failedLoginAttempts: 0, lockUntil: null } });
+  const lastLoginAt = new Date();
+  await Account.updateOne({ _id: account._id }, { $set: { failedLoginAttempts: 0, lockUntil: null, lastLoginAt } });
+  account.lastLoginAt = lastLoginAt;
   const session = await issueSession(account, res);
+  await recordActivity({ userId: account._id, role, action: 'auth.login.success', req });
   return sendResponse(res, 200, true, 'Login successful', session);
 });
 
@@ -80,7 +87,7 @@ export const refresh = asyncHandler(async (req, res) => {
 
   const account = await Account.findById(payload.id).select('+refreshTokenHash');
   const submittedHash = hashToken(rawToken);
-  if (!account || !account.refreshTokenHash) {
+  if (!account || !account.refreshTokenHash || account.isActive === false || account.isBlocked === true || account.deletedAt) {
     clearRefreshCookie(res);
     return sendResponse(res, 401, false, 'Refresh session is revoked');
   }
@@ -113,16 +120,18 @@ export const refresh = asyncHandler(async (req, res) => {
 
 export const logout = asyncHandler(async (req, res) => {
   const rawToken = req.cookies?.[env.REFRESH_COOKIE_NAME];
+  let payload = null;
   if (rawToken) {
     try {
-      const payload = verifyRefreshToken(rawToken, { ignoreExpiration: true });
-      const Account = accountModelForRole(payload.role);
-      if (Account && payload.id) {
-        await Account.updateOne({ _id: payload.id }, { $unset: { refreshTokenHash: 1 } });
-      }
+      payload = verifyRefreshToken(rawToken, { ignoreExpiration: true });
     } catch {
-      // Clear cookie even if token verification fails
+      payload = null;
     }
+  }
+  const Account = accountModelForRole(payload?.role);
+  if (Account && payload?.id) {
+    await Account.updateOne({ _id: payload.id }, { $unset: { refreshTokenHash: 1 } });
+    await recordActivity({ userId: payload.id, role: payload.role, action: 'auth.logout', req });
   }
   clearRefreshCookie(res);
   return sendResponse(res, 200, true, 'Logged out');

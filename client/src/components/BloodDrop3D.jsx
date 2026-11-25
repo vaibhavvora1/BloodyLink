@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -48,12 +48,32 @@ function DropMesh() {
   );
 }
 
-export default function BloodDrop3D() {
+export default function BloodDrop3D({ height = '380px' }) {
+  const containerRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio : 1, 2);
+
   return (
-    <div style={{ width: '100%', height: '380px' }}>
+    <div ref={containerRef} style={{ width: '100%', height }}>
       <Canvas
+        frameloop={isVisible ? 'always' : 'never'}
         camera={{ position: [0, 0, 4.5], fov: 45 }}
-        dpr={[1, 1.5]}
+        dpr={[1, dpr]}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       >
         <ambientLight intensity={0.7} />

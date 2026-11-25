@@ -16,7 +16,6 @@ export default function DonorDashboard() {
   const [profile, setProfile] = useState(null);
   const [matches, setMatches] = useState([]);
   const [offers, setOffers] = useState([]);
-  const [notifications, setNotifications] = useState([]);
   const [form, setForm] = useState({ bloodGroup: user?.bloodGroup || '', city: user?.city || '', availableFrom: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -29,8 +28,8 @@ export default function DonorDashboard() {
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true); setError('');
     try {
-      const [mRes, oRes, nRes, pRes] = await Promise.all([api.getDonorMatches(), api.getDonorOffers(), api.getDonorNotifications(), api.getDonorProfile()]);
-      setMatches(mRes.data || []); setOffers(oRes.data || []); setNotifications(nRes.data || []); setProfile(pRes.data);
+      const [mRes, oRes, pRes] = await Promise.all([api.getDonorMatches(), api.getDonorOffers(), api.getDonorProfile()]);
+      setMatches(mRes.data || []); setOffers(oRes.data || []); setProfile(pRes.data);
     } catch (err) { setError(err.response?.data?.message || 'Unable to load your donor dashboard.'); }
     finally { if (!silent) setLoading(false); }
   }, []);
@@ -71,14 +70,23 @@ export default function DonorDashboard() {
 
   return (
     <div className="container app-container py-5">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-          <span className="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 mb-2">Donor dashboard</span>
-          <h1 className="h3 fw-bold mb-1">Donation history and offers</h1>
-          <p className="text-muted small mb-0">Your private information is shared with a patient only after admin approval.</p>
+      <div className="premium-card p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 border-danger-subtle bg-danger-subtle bg-opacity-10">
+        <div className="d-flex align-items-center gap-3">
+          <img
+            src="/BLOOD DONATION.webp"
+            alt="Voluntary Donation"
+            width="505"
+            height="612"
+            loading="lazy"
+            decoding="async"
+            className="rounded-3 shadow-sm"
+            style={{ width: '80px', height: '60px', objectFit: 'cover', flexShrink: 0 }}
+          />
+          <div><span className="badge bg-danger rounded-pill px-2 py-1 mb-1">Donor Dashboard</span><h1 className="h4 fw-bold mb-0">Donation History & Offers</h1></div>
         </div>
-        <Link to="/donor/requests" className="btn btn-blood-secondary">Browse open requests</Link>
+        <Link to="/donor/requests" className="btn btn-blood-secondary btn-sm">Browse Open Requests</Link>
       </div>
+
       {dashboardAlert && <Alert type={dashboardAlert.type} message={dashboardAlert.message} onClose={() => setDashboardAlert(null)} autoDismiss={5000} />}
       {error && <Alert type="error" onClose={() => setError('')}>{error}<button type="button" className="btn btn-sm btn-outline-danger ms-3" onClick={load}>Retry</button></Alert>}
       <DonationRequestPanel bloodGroup={profile?.bloodGroup || user?.bloodGroup} />
@@ -90,14 +98,14 @@ export default function DonorDashboard() {
             <BloodGroupSelect label="Blood group" value={form.bloodGroup} onChange={(e) => setForm({ ...form, bloodGroup: e.target.value })} required />
             <div className="mb-3"><label className="form-label small fw-semibold">City</label><input className="form-control" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="City" required /></div>
             <div className="mb-3"><label className="form-label small fw-semibold">Available from</label><input className="form-control" type="date" value={form.availableFrom} onChange={(e) => setForm({ ...form, availableFrom: e.target.value })} min={new Date().toISOString().slice(0, 10)} required /></div>
-            <button className="btn btn-blood-primary w-100" type="submit" disabled={saving}>{saving ? 'Publishing…' : 'Publish offer'}</button>
+            <button className="btn btn-blood-primary btn-shine-sweep w-100" type="submit" disabled={saving}>{saving ? 'Publishing…' : 'Publish offer'}</button>
           </form>
         </div>
         <div className="col-12 col-lg-7">
           <div className="premium-card h-100">
             <h2 className="h5 fw-bold">Eligibility</h2>
-            <p className="mb-1">{eligible ? intervalDays ? `Based on your last completed donation, the ${intervalDays}-day interval is met.` : 'Your donation interval is met.' : `Next eligible date: ${eligibleDate?.toLocaleDateString()}`}</p>
-            <p className="small text-muted mb-4">Eligibility guidance is checked by the server and does not replace clinical screening.</p>
+            <p className="mb-1">{eligible ? intervalDays ? `Based on last donation, ${intervalDays}-day interval is met.` : 'Interval is met.' : `Next eligible date: ${eligibleDate?.toLocaleDateString()}`}</p>
+            <p className="small text-muted mb-4">Checked by server. Does not replace clinical screening.</p>
             <h3 className="h6 fw-bold">Your offers</h3>
             {offers.length ? offers.map((o) => (
               <div className="d-flex justify-content-between border-top py-2 small" key={idOf(o)}>
@@ -108,6 +116,7 @@ export default function DonorDashboard() {
           </div>
         </div>
       </div>
+
       <section className="mb-5">
         <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
           <div><h2 className="h5 fw-bold mb-1">Donation history</h2><p className="small text-muted mb-0">Approved patient details appear after approval.</p></div>
@@ -126,10 +135,9 @@ export default function DonorDashboard() {
                     <tr key={idOf(m)}>
                       <td>{new Date(m.appointment?.date || m.createdAt).toLocaleDateString()}</td>
                       <td>{m.appointment?.place || m.request?.hospital || m.city}</td>
-                      <td>{m.bloodGroup}</td>
-                      <td>{m.request?.units || '—'}</td>
+                      <td>{m.bloodGroup} · {m.request?.units || '—'} units</td>
                       <td>{m.patient?.name || 'Private until approval'}</td>
-                      <td><StatusBadge status={m.status} /><div className="small text-muted mt-1">{(m.statusHistory || []).map((s) => s.status).join(' → ')}</div></td>
+                      <td><StatusBadge status={m.status} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -145,15 +153,6 @@ export default function DonorDashboard() {
             </div>
           </>
         ) : <div className="empty-state">No donation history yet.</div>}
-      </section>
-      <section>
-        <h2 className="h5 fw-bold mb-3">Inbox</h2>
-        {notifications.length ? notifications.map((n) => (
-          <article className="notification-row" key={idOf(n)}>
-            <div className="d-flex justify-content-between gap-3"><strong>{n.title}</strong><small className="text-muted">{new Date(n.createdAt).toLocaleString()}</small></div>
-            <p className="mb-0 mt-2">{n.message}</p>
-          </article>
-        )) : <div className="empty-state">No notifications yet.</div>}
       </section>
     </div>
   );

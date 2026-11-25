@@ -4,6 +4,8 @@ const body = (promise) => promise.then((response) => response.data);
 
 const api = {
   login: (role, credentials) => body(apiClient.post(`/auth/${role}/login`, credentials)),
+  requestPasswordReset: (role, email) => body(apiClient.post('/auth/password-reset/request', { role, email })),
+  completePasswordReset: (data) => body(apiClient.post('/auth/password-reset/complete', data)),
   register: (role, data) => body(apiClient.post(`/auth/${role}/register`, data)),
   refresh: () => body(apiClient.post('/auth/refresh')),
   logout: () => body(apiClient.post('/auth/logout')),
@@ -36,6 +38,45 @@ const api = {
 
   getPublicStock: (filters = {}) => body(apiClient.get('/public/stock', { params: filters })),
   getPublicStockAvailability: () => body(apiClient.get('/public/stock/summary')),
+  getPublicSettings: () => body(apiClient.get('/settings/public')),
+  getPublicSiteConfig: () => body(apiClient.get('/site/config')),
+  getAdminSiteConfig: () => body(apiClient.get('/admin/site/config')),
+  createSiteNavLink: (data) => body(apiClient.post('/admin/site/nav-links', data)),
+  updateSiteNavLink: (id, data) => body(apiClient.put(`/admin/site/nav-links/${id}`, data)),
+  deleteSiteNavLink: (id) => body(apiClient.delete(`/admin/site/nav-links/${id}`)),
+  createSiteFooterSection: (data) => body(apiClient.post('/admin/site/footer-sections', data)),
+  updateSiteFooterSection: (id, data) => body(apiClient.put(`/admin/site/footer-sections/${id}`, data)),
+  deleteSiteFooterSection: (id) => body(apiClient.delete(`/admin/site/footer-sections/${id}`)),
+  createSiteFooterLink: (data) => body(apiClient.post('/admin/site/footer-links', data)),
+  updateSiteFooterLink: (id, data) => body(apiClient.put(`/admin/site/footer-links/${id}`, data)),
+  deleteSiteFooterLink: (id) => body(apiClient.delete(`/admin/site/footer-links/${id}`)),
+  saveSiteConfigSettings: (data) => body(apiClient.put('/admin/site/settings', data)),
+  reorderSiteConfig: (data) => body(apiClient.put('/admin/site/reorder', data)),
+  resetSiteConfig: () => body(apiClient.post('/admin/site/reset', { confirm: true })),
+  recordPageView: (path, visitorId) => body(apiClient.post('/analytics/page-view', { path, visitorId, consent: true })),
+  getAdminSettings: () => body(apiClient.get('/admin/settings')),
+  saveAdminSettings: (settings) => body(apiClient.put('/admin/settings', settings)),
+  resetAdminSettings: () => body(apiClient.post('/admin/settings/reset', { confirm: true })),
+  uploadSettingsImage: (field, file) => {
+    const formData = new FormData();
+    formData.append('field', field);
+    formData.append('file', file);
+    return body(apiClient.post('/admin/settings/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } }));
+  },
+  getSettingsHistory: () => body(apiClient.get('/admin/settings/history')),
+  getAdminUsers: (filters = {}) => body(apiClient.get('/admin/users', { params: filters })),
+  getAdminUserDetails: (role, id) => body(apiClient.get(`/admin/users/${role}/${id}`)),
+  getAdminUserActivity: (role, id) => body(apiClient.get(`/admin/users/${role}/${id}/activity`)),
+  updateAdminUser: (role, id, updates) => body(apiClient.put(`/admin/users/${role}/${id}`, updates)),
+  verifyAdminUser: (role, id, verified) => body(apiClient.patch(`/admin/users/${role}/${id}/verify`, { verified })),
+  updateAdminUserStatus: (role, id, action) => body(apiClient.patch(`/admin/users/${role}/${id}/status`, { action })),
+  forceLogoutUser: (role, id) => body(apiClient.post(`/admin/users/${role}/${id}/logout`)),
+  sendUserPasswordReset: (role, id) => body(apiClient.post(`/admin/users/${role}/${id}/password-reset`)),
+  exportAdminUserData: (role, id) => body(apiClient.get(`/admin/users/${role}/${id}/export`)),
+  deleteAdminUserData: (role, id, adminPassword) => body(apiClient.delete(`/admin/users/${role}/${id}`, { data: { adminPassword } })),
+  getAdminActivity: (filters = {}) => body(apiClient.get('/admin/activity', { params: filters })),
+  exportAdminActivity: (filters = {}) => body(apiClient.get('/admin/activity/export', { params: filters })),
+  getAdminAnalytics: () => body(apiClient.get('/admin/analytics')),
 
   getAdminDashboard: () => body(apiClient.get('/admin/dashboard')),
   getAdminRequests: (filters = {}) => body(apiClient.get('/admin/requests', { params: filters })),

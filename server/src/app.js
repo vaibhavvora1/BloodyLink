@@ -16,6 +16,14 @@ import publicRoutes from './routes/public.routes.js';
 import donationRoutes from './routes/donations.routes.js';
 import adminDonationRoutes from './routes/adminDonations.routes.js';
 import stockRoutes from './routes/stock.routes.js';
+import settingsRoutes from './routes/settings.routes.js';
+import analyticsRoutes from './routes/analytics.routes.js';
+import adminUsersRoutes from './routes/adminUsers.routes.js';
+import adminActivityRoutes from './routes/adminActivity.routes.js';
+import { adminRateLimiter } from './middlewares/rateLimiter.middleware.js';
+import { authenticate, authorize } from './middlewares/auth.middleware.js';
+import { trackAdminActions } from './services/activityLog.service.js';
+import siteConfigRoutes from './routes/siteConfig.routes.js';
 
 const app = express();
 
@@ -31,9 +39,15 @@ app.use(hpp());
 app.use('/api', generalRateLimiter);
 
 app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRateLimiter, authenticate, authorize('admin'), trackAdminActions);
+app.use('/api', siteConfigRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api', settingsRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/stock', stockRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/admin', adminUsersRoutes);
+app.use('/api/admin', adminActivityRoutes);
 app.use('/api/admin/donations', adminDonationRoutes);
 app.use('/api/donations', donationRoutes);
 app.use('/api/patient', patientRoutes);

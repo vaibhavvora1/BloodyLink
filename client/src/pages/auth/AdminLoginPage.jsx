@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import FormInput from '../../components/forms/FormInput';
 import PasswordInput from '../../components/forms/PasswordInput';
 import Alert from '../../components/Alert';
+import BrandLogo from '../../components/BrandLogo';
 
 export default function AdminLoginPage() {
   const [formData, setFormData] = useState({ email: '', password: '' });
@@ -13,6 +14,7 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const validate = () => {
     const errs = {};
@@ -34,7 +36,8 @@ export default function AdminLoginPage() {
     try {
       setLoading(true);
       await login('admin', formData);
-      navigate('/admin/dashboard', { replace: true });
+      const from = location.state?.from?.pathname;
+      navigate(from || '/admin/dashboard', { replace: true });
     } catch (err) {
       const msg = err.response?.data?.message || 'Invalid administrative credentials.';
       setAuthAlert({ type: 'error', message: msg });
@@ -53,9 +56,7 @@ export default function AdminLoginPage() {
         style={{ maxWidth: '440px' }}
       >
         <div className="text-center mb-4">
-          <div className="fs-1 text-dark mb-2">
-            <i className="bi bi-shield-lock-fill"></i>
-          </div>
+          <div className="d-flex justify-content-center mb-2"><BrandLogo height={64} /></div>
           <h1 className="h4 fw-bold mb-1 text-dark">Administrative Portal</h1>
           <p className="text-muted small">Restricted access for system administrators only</p>
         </div>
@@ -93,17 +94,17 @@ export default function AdminLoginPage() {
 
           <button
             type="submit"
-            className="btn btn-dark w-100 py-2 d-flex align-items-center justify-content-center gap-2 mt-4"
+            className="btn btn-dark btn-shine-sweep w-100 py-2 d-flex align-items-center justify-content-center gap-2 mt-4"
             disabled={loading}
           >
             {loading ? (
               <>
-                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" />
                 <span>Authenticating...</span>
               </>
             ) : (
               <>
-                <i className="bi bi-key-fill"></i>
+                <i className="bi bi-key-fill" />
                 <span>Authorize & Enter</span>
               </>
             )}
@@ -111,7 +112,7 @@ export default function AdminLoginPage() {
         </form>
 
         <div className="mt-4 pt-3 border-top text-center text-muted" style={{ fontSize: '0.75rem' }}>
-          <i className="bi bi-info-circle me-1"></i>
+          <i className="bi bi-info-circle me-1" />
           All access attempts are monitored and logged. Unauthorized access is strictly prohibited.
         </div>
       </motion.div>

@@ -43,3 +43,15 @@ export const donationRequestRateLimiter = createLimiter(
   5,
   'Too many donation requests. Please try again in one hour.'
 );
+
+export const adminRateLimiter = createLimiter(
+  15 * 60 * 1000,
+  60,
+  'Too many admin requests. Please try again in 15 minutes.'
+);
+
+export const passwordResetRateLimiter = createLimiter(
+  60 * 60 * 1000,
+  5,
+  'Too many password reset requests. Please try again in one hour.'
+);

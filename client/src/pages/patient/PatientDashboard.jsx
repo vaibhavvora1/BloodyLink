@@ -7,6 +7,7 @@ import StatusBadge from '../../components/common/StatusBadge';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import StatsGrid from '../../components/common/StatsGrid';
 import Alert from '../../components/Alert';
+import RotatingText from '../../components/ui/RotatingText';
 
 const patientNavItems = [
   { label: 'Dashboard', icon: 'bi-speedometer2', to: '/patient/dashboard' },
@@ -65,14 +66,34 @@ export default function PatientDashboard() {
       {error && <Alert type="error" onClose={() => setError('')}>{error}<button type="button" className="btn btn-sm btn-outline-danger ms-3" onClick={() => load()}>Retry</button></Alert>}
       {loading ? <StockSkeleton count={3} /> : (
         <>
+          <div className="premium-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 border-danger-subtle bg-danger-subtle bg-opacity-10">
+            <div className="d-flex align-items-center gap-3">
+              <img
+                src="/images.webp"
+                alt="Urgent Dispatch"
+                width="494"
+                height="619"
+                loading="lazy"
+                decoding="async"
+                className="rounded-circle shadow-sm"
+                style={{ width: '48px', height: '48px', objectFit: 'cover', flexShrink: 0 }}
+              />
+              <div>
+                <small className="text-danger text-uppercase fw-bold tracking-wide">Live Coordination</small>
+                <div className="fs-6 fw-bold"><RotatingText texts={['Urgent Blood Needed', 'Verified Donors Nearby', 'Rapid Response']} /></div>
+              </div>
+            </div>
+            <Link to="/patient/request" className="btn btn-blood-primary btn-shine-sweep btn-sm"><i className="bi bi-plus-lg me-1" />New Blood Request</Link>
+          </div>
+
           <StatsGrid stats={[
             { label: 'Total Requests', value: requests.length, icon: 'bi-clipboard-heart', tone: 'red' },
             { label: 'Pending', value: requests.filter((item) => ['Requested', 'Pending Admin Approval'].includes(item.status)).length, icon: 'bi-hourglass-split', tone: 'gold' },
             { label: 'Fulfilled', value: requests.filter((item) => ['Fulfilled', 'Completed'].includes(item.status)).length, icon: 'bi-check2-circle', tone: 'red' },
             { label: 'Nearby Donors', value: offers.length, icon: 'bi-geo-alt', tone: 'gold' }
           ]} />
-          <div className="d-flex flex-wrap justify-content-end align-items-center gap-3 my-4"><Link to="/patient/request" className="btn btn-blood-primary"><i className="bi bi-plus-lg me-1" />Create blood request</Link></div>
-          <section className="mb-5">
+
+          <section className="my-5">
             <div className="d-flex justify-content-between align-items-center mb-3"><h2 className="h5 fw-bold mb-0">Your blood requests</h2><span className="text-muted small">{requests.length} total</span></div>
             {requests.length ? (
               <div className="row g-3">
@@ -89,6 +110,7 @@ export default function PatientDashboard() {
               </div>
             ) : <div className="empty-state">No requests yet. <Link to="/patient/request">Create your first request</Link>.</div>}
           </section>
+
           <section className="mb-5">
             <div className="d-flex justify-content-between align-items-center mb-3"><h2 className="h5 fw-bold mb-0">Available donation offers</h2></div>
             {offers.length ? (
@@ -107,6 +129,7 @@ export default function PatientDashboard() {
               </div>
             ) : <div className="empty-state">No available donor offers yet.</div>}
           </section>
+
           <section className="mb-5">
             <h2 className="h5 fw-bold mb-3">Matches</h2>
             {matches.length ? (
@@ -125,15 +148,6 @@ export default function PatientDashboard() {
                 </table>
               </div>
             ) : <div className="empty-state">No matches yet.</div>}
-          </section>
-          <section>
-            <h2 className="h5 fw-bold mb-3">Inbox</h2>
-            {notifications.length ? notifications.map((note) => (
-              <article key={idOf(note)} className="notification-row">
-                <div className="d-flex justify-content-between gap-3"><strong>{note.title}</strong><small className="text-muted">{new Date(note.createdAt).toLocaleString()}</small></div>
-                <p className="mb-0 mt-2">{note.message}</p>
-              </article>
-            )) : <div className="empty-state">No notifications yet.</div>}
           </section>
         </>
       )}

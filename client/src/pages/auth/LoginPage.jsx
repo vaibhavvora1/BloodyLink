@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useAuth } from '../../context/AuthContext';
+import BrandLogo from '../../components/BrandLogo';
 import useForm from '../../hooks/useForm';
 import { validators } from '../../utils/validators';
 import FormInput from '../../components/forms/FormInput';
@@ -23,33 +25,46 @@ const validate = (values) => {
   return errs;
 };
 
+const roleDashboardMap = {
+  donor: '/donor/dashboard',
+  patient: '/patient/dashboard'
+};
+
 export default function LoginPage() {
   const [alertInfo, setAlertInfo] = useState(null);
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const selectedRole = new URLSearchParams(location.search).get('role') === 'patient' ? 'patient' : 'donor';
 
   const {
     values, errors, touched, isSubmitting,
-    handleChange, handleBlur, handleSubmit, setFieldValue, resetForm
-  } = useForm({ initialValues, validate });
+    handleChange, handleBlur, handleSubmit, setFieldValue
+  } = useForm({ initialValues: { ...initialValues, role: selectedRole }, validate });
 
   const getError = (field) => (touched[field] ? errors[field] : undefined);
 
-  // --- ONSUBMIT PLACEHOLDER: Connect your login API here ---
-  // Passwords are never stored or logged per SECURITY.md
-  const handleLoginSubmit = async () => {
-    setAlertInfo({
-      type: 'success',
-      message: 'Login credentials validated successfully! (API placeholder ready)'
-    });
-    resetForm();
+  const handleLoginSubmit = async (formValues) => {
+    setAlertInfo(null);
+    try {
+      await login(formValues.role, {
+        email: formValues.email,
+        password: formValues.password
+      });
+      const from = location.state?.from?.pathname;
+      const dashboard = roleDashboardMap[formValues.role] || '/';
+      navigate(from || dashboard, { replace: true });
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Invalid credentials. Please try again.';
+      setAlertInfo({ type: 'error', message: msg });
+    }
   };
 
   return (
     <div className="container app-container py-5">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="premium-card mx-auto p-4" style={{ maxWidth: '440px' }}>
         <div className="text-center mb-4">
-          <div className="fs-1 text-danger mb-2">
-            <i className="bi bi-droplet-half"></i>
-          </div>
+          <div className="d-flex justify-content-center mb-2"><BrandLogo height={64} /></div>
           <h1 className="h3 fw-bold mb-1">Welcome Back</h1>
           <p className="text-muted small">Sign in to your Bloodlink account</p>
         </div>
@@ -103,11 +118,11 @@ export default function LoginPage() {
             </Link>
           </div>
 
-          <button type="submit" className="btn btn-blood-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2" disabled={isSubmitting}>
+          <button type="submit" className="btn btn-blood-primary btn-shine-sweep w-100 py-2 d-flex align-items-center justify-content-center gap-2" disabled={isSubmitting}>
             {isSubmitting ? (
-              <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" />
             ) : (
-              <i className="bi bi-box-arrow-in-right"></i>
+              <i className="bi bi-box-arrow-in-right" />
             )}
             <span>{isSubmitting ? 'Signing in...' : 'Sign In'}</span>
           </button>

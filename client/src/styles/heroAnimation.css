@@ -1,0 +1,65 @@
+/* ============================================================
+   Bloodlink - Hero & 3D Stacking Architecture
+   Stacking hierarchy (lowest to highest):
+   1. Page background (z-index: 0)
+   2. 3D Model Layer (z-index: 10, pointer-events: none)
+   3. Section Content / Cards (z-index: 20, position: relative)
+   4. Glass Navbar (z-index: 1030, sticky)
+   5. Modals / Cookie Banner / Toasts (z-index: 1050 - 1090)
+   ============================================================ */
+
+.hero-scroll-container {
+  position: relative;
+  overflow: visible; /* Prevents clipping 3D element across sections */
+}
+
+/* 3D Model wrapper: must not block clicks/scrolls, controlled z-index */
+.hero-3d-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  z-index: 10;
+  pointer-events: none; /* Never blocks clicks or text selection */
+}
+
+.hero-3d-wrapper canvas {
+  pointer-events: auto; /* Allows 3D canvas interaction if needed */
+}
+
+/* Sections that the 3D model moves behind: transparent backgrounds to keep model visible */
+.hero-bg-section {
+  position: relative;
+  background: var(--gradient-hero);
+  z-index: 5;
+}
+
+.sub-hero-section {
+  position: relative;
+  background: transparent; /* Transparent so 3D model on the right remains visible */
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  min-height: 440px;
+  z-index: 5;
+}
+
+/* Content cards and text have higher z-index than model layer */
+.sub-hero-content {
+  position: relative;
+  z-index: 20;
+}
+
+@media (max-width: 767.98px) {
+  .hero-3d-wrapper {
+    max-width: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-3d-wrapper {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

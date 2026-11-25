@@ -4,7 +4,16 @@ export default function StockEmpty({ message = 'No stock records found matching 
   return (
     <div className="premium-card text-center py-5">
       <div className="mb-3">
-        <i className="bi bi-inbox text-muted display-4" aria-hidden="true"></i>
+        <img
+          src="/images.webp"
+          alt="No records found"
+          width="494"
+          height="619"
+          loading="lazy"
+          decoding="async"
+          className="img-fluid rounded-circle mb-2 shadow-sm"
+          style={{ width: '80px', height: '80px', objectFit: 'cover' }}
+        />
       </div>
       <h3 className="h5 fw-bold mb-2">No Records Available</h3>
       <p className="text-muted small mb-3">{message}</p>

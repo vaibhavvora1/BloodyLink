@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import ThemeToggle from '../ThemeToggle';
+import SlimDashboardFooter from '../SlimDashboardFooter';
+import BrandLogo from '../BrandLogo';
 
 function SidebarContent({ navItems, roleLabel, onNavigate }) {
   const location = useLocation();
@@ -10,12 +12,8 @@ function SidebarContent({ navItems, roleLabel, onNavigate }) {
 
   return (
     <div className="dashboard-sidebar-inner">
-      <div className="dashboard-brand">
-        <span className="dashboard-brand-mark"><i className="bi bi-droplet-fill" /></span>
-        <div>
-          <strong>Bloodlink</strong>
-          <small>{roleLabel}</small>
-        </div>
+      <div className="dashboard-brand d-flex align-items-center">
+        <BrandLogo height={36} />
       </div>
       <nav className="dashboard-nav" aria-label={`${roleLabel} navigation`}>
         {navItems.map((item) => {
@@ -124,7 +122,8 @@ export default function DashboardLayout({ title, roleLabel, navItems, children, 
             )}
           </div>
         </header>
-        <main className="dashboard-main">{children}</main>
+        <main className="dashboard-main flex-grow-1">{children}</main>
+        <SlimDashboardFooter />
       </div>
     </div>
   );
