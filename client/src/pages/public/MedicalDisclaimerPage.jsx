@@ -1,10 +1,9 @@
 /* DRAFT TEMPLATE: This document must be reviewed by a qualified medical/legal advisor before deployment. */
 import React from 'react';
 import InfoLayout from '../../components/layout/InfoLayout';
-import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { NAVIGATION } from '../../config/navigation';
 
 export default function MedicalDisclaimerPage() {
-  const { settings } = useSiteSettings();
   return (
     <InfoLayout
       title="Medical Disclaimer"
@@ -23,7 +22,7 @@ export default function MedicalDisclaimerPage() {
 
       <div className="text-muted small d-flex flex-column gap-3">
         <p>
-          <strong>1. Not a Healthcare Provider:</strong> {settings.branding.siteName} is a technological intermediary and matching platform. It does not provide medical diagnosis, treatment, clinical advice, blood collection, testing, or storage services.
+          <strong>1. Not a Healthcare Provider:</strong> {NAVIGATION.brand.name} is a technological intermediary and matching platform. It does not provide medical diagnosis, treatment, clinical advice, blood collection, testing, or storage services.
         </p>
         <p>
           <strong>2. Professional Verification:</strong> All clinical compatibility determinations, pathogen screenings (HIV, Hepatitis B &amp; C, Syphilis, Malaria), hemoglobin verifications, and transfusion cross-matching must be conducted by licensed blood bank technicians and attending physicians at certified medical establishments.

@@ -1,14 +1,30 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import api from '../services/api';
-import { SITE_CONFIG_DEFAULTS, withSiteConfigFallback } from '../config/siteDefaults';
 
+const EMPTY_CONFIG = Object.freeze({
+  contactEmail: '',
+  contactPhone: '',
+  socialLinks: []
+});
+
+const CACHE_TTL_MS = 60_000;
 let memoryCache = null;
 let cacheExpiresAt = 0;
+
 const SiteConfigContext = createContext(null);
 
+function normalizeConfig(payload) {
+  if (!payload || typeof payload !== 'object') return EMPTY_CONFIG;
+  return {
+    contactEmail: typeof payload.contactEmail === 'string' ? payload.contactEmail : '',
+    contactPhone: typeof payload.contactPhone === 'string' ? payload.contactPhone : '',
+    socialLinks: Array.isArray(payload.socialLinks) ? payload.socialLinks : []
+  };
+}
+
 export function SiteConfigProvider({ children }) {
-  const [config, setConfig] = useState(memoryCache || SITE_CONFIG_DEFAULTS);
-  const [loading, setLoading] = useState(true);
+  const [config, setConfig] = useState(() => memoryCache || EMPTY_CONFIG);
+  const [loading, setLoading] = useState(() => !memoryCache);
 
   const refreshConfig = useCallback(async (force = false) => {
     if (!force && memoryCache && cacheExpiresAt > Date.now()) {
@@ -18,13 +34,13 @@ export function SiteConfigProvider({ children }) {
     }
     try {
       const response = await api.getPublicSiteConfig();
-      const next = withSiteConfigFallback(response.data);
+      const next = normalizeConfig(response?.data);
       memoryCache = next;
-      cacheExpiresAt = Date.now() + 60_000;
+      cacheExpiresAt = Date.now() + CACHE_TTL_MS;
       setConfig(next);
       return next;
     } catch {
-      const fallback = withSiteConfigFallback(memoryCache || SITE_CONFIG_DEFAULTS);
+      const fallback = memoryCache || EMPTY_CONFIG;
       setConfig(fallback);
       return fallback;
     } finally {
@@ -32,8 +48,15 @@ export function SiteConfigProvider({ children }) {
     }
   }, []);
 
-  useEffect(() => { refreshConfig(); }, [refreshConfig]);
-  const value = useMemo(() => ({ config, loading, refreshConfig }), [config, loading, refreshConfig]);
+  useEffect(() => {
+    refreshConfig();
+  }, [refreshConfig]);
+
+  const value = useMemo(
+    () => ({ config, loading, refreshConfig }),
+    [config, loading, refreshConfig]
+  );
+
   return <SiteConfigContext.Provider value={value}>{children}</SiteConfigContext.Provider>;
 }
 

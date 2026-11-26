@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import InfoLayout from '../../components/layout/InfoLayout';
-import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { useSiteConfig } from '../../context/SiteConfigContext';
 
 export default function ContactPage() {
-  const { settings } = useSiteSettings();
+  const { config } = useSiteConfig();
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
 
@@ -22,34 +22,21 @@ export default function ContactPage() {
         <div className="col-12 col-md-5">
           <div className="p-4 bg-light rounded-3 border h-100">
             <h2 className="h5 fw-bold text-dark mb-3">Emergency Coordination</h2>
-            {settings.contact.phone && <div className="mb-3">
+            {config.contactPhone && <div className="mb-3">
               <strong className="d-block text-dark small">Helpline:</strong>
-              <a href={`tel:${settings.contact.phone}`} className="text-danger fs-5 fw-bold text-decoration-none">
-                {settings.contact.emergencyHelpline || settings.contact.phone}
+              <a href={`tel:${config.contactPhone}`} className="text-danger fs-5 fw-bold text-decoration-none">
+                {config.contactPhone}
               </a>
             </div>}
-            {settings.contact.email && <div className="mb-3">
+            {config.contactEmail && <div className="mb-3">
               <strong className="d-block text-dark small">Official Email:</strong>
-              <a href={`mailto:${settings.contact.email}`} className="text-muted text-decoration-none small">
-                {settings.contact.email}
+              <a href={`mailto:${config.contactEmail}`} className="text-muted text-decoration-none small">
+                {config.contactEmail}
               </a>
             </div>}
-            {settings.contact.address && <div className="mb-3">
-              <strong className="d-block text-dark small">Office Address:</strong>
-              <span className="text-muted small">{settings.contact.address}</span>
-            </div>}
-            {settings.contact.workingHours && <div className="mb-3">
-              <strong className="d-block text-dark small">Operating Hours:</strong>
-              <span className="text-muted small">{settings.contact.workingHours}</span>
-            </div>}
-            {settings.contact.mapsUrl && <a
-              href={settings.contact.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-sm btn-outline-danger mt-2"
-            >
-              <i className="bi bi-geo-alt me-1" /> Get Directions
-            </a>}
+            {!config.contactPhone && !config.contactEmail && (
+              <p className="text-muted small mb-0">Use the contact form to reach our coordination team.</p>
+            )}
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import StockSkeleton from '../../components/stock/StockSkeleton';
@@ -8,6 +8,8 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import StatsGrid from '../../components/common/StatsGrid';
 import Alert from '../../components/Alert';
 import RotatingText from '../../components/ui/RotatingText';
+import SearchBar from '../../components/common/SearchBar';
+import Pagination from '../../components/Pagination';
 
 const patientNavItems = [
   { label: 'Dashboard', icon: 'bi-speedometer2', to: '/patient/dashboard' },
@@ -19,7 +21,13 @@ const idOf = (item) => item._id || item.id;
 
 export default function PatientDashboard() {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = (searchParams.get('q') || '').slice(0, 50);
+  const page = Math.max(1, Number.parseInt(searchParams.get('page') || '1', 10) || 1);
+
   const [requests, setRequests] = useState([]);
+  const [requestSummary, setRequestSummary] = useState({ total: 0, pending: 0, fulfilled: 0 });
+  const [requestTotal, setRequestTotal] = useState(0);
   const [offers, setOffers] = useState([]);
   const [matches, setMatches] = useState([]);
   const [notifications, setNotifications] = useState([]);
@@ -32,21 +40,37 @@ export default function PatientDashboard() {
     if (!silent) setLoading(true); setError('');
     try {
       const [rRes, oRes, mRes, nRes] = await Promise.all([
-        api.getPatientRequests(),
+        api.getPatientRequests({ search: query, page, limit: 10 }),
         api.getDonationOffers({ bloodGroup: user?.bloodGroup || '' }),
         api.getPatientMatches(),
         api.getPatientNotifications()
       ]);
-      setRequests(rRes.data || []); setOffers(oRes.data || []); setMatches(mRes.data || []); setNotifications(nRes.data || []);
+      setRequests(rRes.data?.data || []);
+      setRequestSummary(rRes.data?.summary || { total: 0, pending: 0, fulfilled: 0 });
+      setRequestTotal(rRes.data?.total || 0);
+      setOffers(oRes.data || []); setMatches(mRes.data || []); setNotifications(nRes.data || []);
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to load your patient dashboard.');
     } finally { if (!silent) setLoading(false); }
-  }, [user?.bloodGroup]);
+  }, [page, query, user?.bloodGroup]);
 
   useEffect(() => {
     load(); const r = () => load({ silent: true }); const t = setInterval(r, 30000);
     window.addEventListener('focus', r); return () => { clearInterval(t); window.removeEventListener('focus', r); };
   }, [load]);
+
+  const updateSearch = useCallback((value) => {
+    const params = new URLSearchParams(searchParams);
+    if (value) params.set('q', value.slice(0, 50)); else params.delete('q');
+    params.delete('page');
+    if (params.toString() !== searchParams.toString()) setSearchParams(params, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  const changePage = (nextPage) => {
+    const params = new URLSearchParams(searchParams);
+    if (nextPage > 1) params.set('page', String(nextPage)); else params.delete('page');
+    setSearchParams(params);
+  };
 
   const requestOffer = async (offer) => {
     setDashboardAlert(null);
@@ -87,14 +111,23 @@ export default function PatientDashboard() {
           </div>
 
           <StatsGrid stats={[
-            { label: 'Total Requests', value: requests.length, icon: 'bi-clipboard-heart', tone: 'red' },
-            { label: 'Pending', value: requests.filter((item) => ['Requested', 'Pending Admin Approval'].includes(item.status)).length, icon: 'bi-hourglass-split', tone: 'gold' },
-            { label: 'Fulfilled', value: requests.filter((item) => ['Fulfilled', 'Completed'].includes(item.status)).length, icon: 'bi-check2-circle', tone: 'red' },
+            { label: 'Total Requests', value: requestSummary.total, icon: 'bi-clipboard-heart', tone: 'red' },
+            { label: 'Pending', value: requestSummary.pending, icon: 'bi-hourglass-split', tone: 'gold' },
+            { label: 'Fulfilled', value: requestSummary.fulfilled, icon: 'bi-check2-circle', tone: 'red' },
             { label: 'Nearby Donors', value: offers.length, icon: 'bi-geo-alt', tone: 'gold' }
           ]} />
 
           <section className="my-5">
-            <div className="d-flex justify-content-between align-items-center mb-3"><h2 className="h5 fw-bold mb-0">Your blood requests</h2><span className="text-muted small">{requests.length} total</span></div>
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+              <h2 className="h5 fw-bold mb-0">Your blood requests</h2>
+              <span className="text-muted small" aria-live="polite">
+                {query ? `${requestTotal} result${requestTotal === 1 ? '' : 's'}` : `${requestTotal} total`}
+              </span>
+            </div>
+            <div className="mb-3">
+              <SearchBar value={query} onSearch={updateSearch} placeholder="Search by request ID, blood group, hospital, city or status" />
+            </div>
+
             {requests.length ? (
               <div className="row g-3">
                 {requests.map((req) => (
@@ -108,7 +141,13 @@ export default function PatientDashboard() {
                   </div>
                 ))}
               </div>
+            ) : query ? (
+              <div className="empty-state">
+                No results for &ldquo;{query}&rdquo;.{' '}
+                <button type="button" className="btn btn-link p-0 align-baseline" onClick={() => updateSearch('')}>Clear search</button>
+              </div>
             ) : <div className="empty-state">No requests yet. <Link to="/patient/request">Create your first request</Link>.</div>}
+            <Pagination currentPage={page} totalItems={requestTotal} pageSize={10} onPageChange={changePage} />
           </section>
 
           <section className="mb-5">
@@ -122,7 +161,7 @@ export default function PatientDashboard() {
                       <h3 className="h6 fw-bold">Available donor</h3>
                       <p className="small text-muted"><i className="bi bi-geo-alt me-1" />{offer.city}</p>
                       <p className="small text-muted">Available from {new Date(offer.availableFrom).toLocaleDateString()}</p>
-                      <button type="button" className="btn btn-outline-danger w-100" disabled={sendingId === idOf(offer) || !requests.some((item) => item.status === 'Requested' && item.bloodGroup === offer.bloodGroup)} onClick={() => requestOffer(offer)}>{sendingId === idOf(offer) ? 'Sending…' : 'Request this donor'}</button>
+                      <button type="button" className="btn btn-outline-danger w-100" disabled={sendingId === idOf(offer) || !requestSummary.openBloodGroups?.includes(offer.bloodGroup)} onClick={() => requestOffer(offer)}>{sendingId === idOf(offer) ? 'Sending…' : 'Request this donor'}</button>
                     </article>
                   </div>
                 ))}

@@ -1,0 +1,115 @@
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 1200;
+  background: var(--color-primary, #B3122B);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-to-content:focus {
+  top: 12px;
+  color: #ffffff;
+  outline: 2px solid var(--color-accent, #C9A24B);
+  outline-offset: 2px;
+}
+
+.site-navbar {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  transition: padding 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+.site-navbar.is-scrolled {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  box-shadow: var(--shadow, 0 6px 24px rgba(27, 27, 31, 0.07));
+}
+
+.site-navbar.reduced-motion,
+.site-navbar.reduced-motion .site-navbar-brand img {
+  transition: none !important;
+}
+
+.site-navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.site-navbar-brand {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
+.site-navbar-brand:focus-visible,
+.site-mobile-toggle:focus-visible,
+.site-auth-link:focus-visible,
+.site-profile-toggle:focus-visible,
+.site-cta-btn:focus-visible,
+.site-mobile-link:focus-visible {
+  outline: 2px solid var(--color-accent, #C9A24B);
+  outline-offset: 2px;
+}
+
+.site-navbar-center {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.site-navbar-actions {
+  flex-shrink: 0;
+}
+
+.site-cta-btn,
+.site-auth-link,
+.site-profile-toggle,
+.site-mobile-toggle,
+.site-mobile-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.site-mobile-toggle {
+  min-width: 44px;
+  padding: 6px 10px;
+}
+
+.site-mobile-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--color-text, #1B1B1F);
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.site-mobile-link:hover {
+  background-color: var(--color-primary-light, #FBEAEC);
+  color: var(--color-primary, #B3122B);
+}
+
+.site-mobile-link.active {
+  background-color: var(--color-primary, #B3122B);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-navbar,
+  .site-mobile-link,
+  .skip-to-content {
+    transition: none !important;
+  }
+}

@@ -2,7 +2,8 @@
 import React from 'react';
 import InfoLayout from '../../components/layout/InfoLayout';
 import siteConfig from '../../config/siteConfig';
-import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { NAVIGATION } from '../../config/navigation';
+import { useSiteConfig } from '../../context/SiteConfigContext';
 
 const toc = [
   { id: 'collection', title: '1. Information We Collect' },
@@ -16,7 +17,7 @@ const toc = [
 ];
 
 export default function PrivacyPolicyPage() {
-  const { settings } = useSiteSettings();
+  const { config } = useSiteConfig();
   return (
     <InfoLayout
       title="Privacy Policy"
@@ -26,7 +27,7 @@ export default function PrivacyPolicyPage() {
     >
       <div className="alert alert-info py-2 px-3 small mb-4">
         <i className="bi bi-shield-lock-fill me-1" />
-        <strong>Notice:</strong> {settings.branding.siteName} is committed to safeguarding personal digital data with strict role-based masking.
+        <strong>Notice:</strong> {NAVIGATION.brand.name} is committed to safeguarding personal digital data with strict role-based masking.
       </div>
 
       <section id="collection" className="mb-4">
@@ -102,8 +103,7 @@ export default function PrivacyPolicyPage() {
         <div className="p-3 bg-light rounded border small text-muted">
           <p className="mb-1"><strong>Officer:</strong> {siteConfig.grievanceOfficer.name}</p>
           <p className="mb-1"><strong>Designation:</strong> {siteConfig.grievanceOfficer.designation}</p>
-          {settings.contact.email && <p className="mb-1"><strong>Email:</strong> {settings.contact.email}</p>}
-          {settings.contact.address && <p className="mb-0"><strong>Office:</strong> {settings.contact.address}</p>}
+          {config.contactEmail && <p className="mb-0"><strong>Email:</strong> {config.contactEmail}</p>}
         </div>
       </section>
     </InfoLayout>

@@ -7,8 +7,6 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed:admin": "node scripts/seedAdmin.js",
-    "seed:site": "node scripts/seedSiteDefaults.js",
-    "seed:settings": "node scripts/seedSiteSettings.js",
     "seed:stock": "node scripts/seedBloodStock.js",
     "migrate:stock": "node scripts/migrateBloodStock.js",
     "verify:donations": "node scripts/verifyDonations.js",

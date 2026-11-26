@@ -1,8 +1,13 @@
 import React from 'react';
-import { useSiteConfig } from '../context/SiteConfigContext';
-import { resolveSiteAsset } from '../utils/siteAsset';
+import { NAVIGATION } from '../config/navigation';
 
-export default function BrandLogo({ footer = false, height = 40 }) {
-  const { config } = useSiteConfig();
-  return <img src={resolveSiteAsset(config.settings.logoUrl || '/logo.svg')} alt={config.settings.siteName} height={height} style={{ height, width: 'auto', display: 'block' }} />;
+export default function BrandLogo({ height = 40 }) {
+  return (
+    <img
+      src={NAVIGATION.brand.logo}
+      alt={NAVIGATION.brand.name}
+      height={height}
+      style={{ height: `${height}px`, width: 'auto', display: 'block' }}
+    />
+  );
 }

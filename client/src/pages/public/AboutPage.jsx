@@ -1,13 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import InfoLayout from '../../components/layout/InfoLayout';
-import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { NAVIGATION } from '../../config/navigation';
 
 export default function AboutPage() {
-  const { settings } = useSiteSettings();
   return (
     <InfoLayout
-      title={`About ${settings.branding.siteName}`}
+      title={`About ${NAVIGATION.brand.name}`}
       subtitle="Eliminating barriers and delays between voluntary blood donors and patients across India."
       metaDescription="Learn about Bloodlink's mission, voluntary ethos, and transparent emergency blood linking network."
     >
@@ -17,7 +16,7 @@ export default function AboutPage() {
           Every two seconds, someone in India requires blood. During emergencies, families often face desperate delays, scrambling on social media or traveling across hospitals while precious minutes slip away.
         </p>
         <p className="text-muted">
-          {settings.footer.about}
+          Connecting voluntary blood donors with patients across India.
         </p>
       </div>
 

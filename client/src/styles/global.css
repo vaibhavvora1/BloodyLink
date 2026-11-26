@@ -13,6 +13,9 @@
 @import './magicBento.css';
 @import './driftWall.css';
 @import './siteConfigAdmin.css';
+@import './navbar.css';
+@import './searchBar.css';
+@import './donationHistory.css';
 
 * {
   box-sizing: border-box;

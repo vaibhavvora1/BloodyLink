@@ -20,10 +20,7 @@ const adminNavItems = [
   { label: 'Users', icon: 'bi-people', to: '/admin/users', active: (location) => location.pathname === '/admin/users' },
   { label: 'Activity', icon: 'bi-clock-history', to: '/admin/activity', active: (location) => location.pathname === '/admin/activity' },
   { label: 'Analytics', icon: 'bi-bar-chart', to: '/admin/analytics', active: (location) => location.pathname === '/admin/analytics' },
-  { label: 'Site Settings', icon: 'bi-sliders', to: '/admin/settings', active: (location) => location.pathname === '/admin/settings' },
-  { label: 'Navbar Manager', icon: 'bi-list', to: '/admin/site/navbar', active: (location) => location.pathname === '/admin/site/navbar' },
-  { label: 'Footer Manager', icon: 'bi-layout-text-window', to: '/admin/site/footer', active: (location) => location.pathname === '/admin/site/footer' },
-  { label: 'Site Config', icon: 'bi-sliders', to: '/admin/site/settings', active: (location) => location.pathname === '/admin/site/settings' },
+  { label: 'Footer Contact & Social', icon: 'bi-sliders', to: '/admin/site-settings', active: (location) => location.pathname === '/admin/site-settings' },
   { label: 'Hospitals', icon: 'bi-hospital', to: '/admin/dashboard?section=hospitals', active: (location) => new URLSearchParams(location.search).get('section') === 'hospitals' },
   { label: 'Messages', icon: 'bi-chat-left-text', to: '/admin/dashboard?section=messages', active: (location) => new URLSearchParams(location.search).get('section') === 'messages' },
   { label: 'Settings', icon: 'bi-gear', to: '/admin/dashboard?section=settings', active: (location) => new URLSearchParams(location.search).get('section') === 'settings' }

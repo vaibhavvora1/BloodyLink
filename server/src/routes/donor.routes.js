@@ -12,6 +12,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendResponse } from '../utils/response.js';
 import { MIN_DONATION_INTERVAL_DAYS } from '../config/donationPolicy.js';
 import { recordActivity } from '../services/activityLog.service.js';
+import { getDonorDonations, getDonorRequests } from '../controllers/dashboard.controller.js';
 
 const router = Router();
 router.use(authenticate, authorize('donor'));
@@ -45,10 +46,9 @@ router.patch('/availability', validateBody(donorAvailabilitySchema), asyncHandle
   return sendResponse(res, 200, true, 'Availability updated', donor);
 }));
 
-router.get('/requests', asyncHandler(async (_req, res) => {
-  const requests = await BloodRequest.find({ status: 'Requested' }).select('bloodGroup units hospital city urgency requiredDate status createdAt').sort({ createdAt: -1 }).limit(100).lean();
-  return sendResponse(res, 200, true, 'Open blood requests', requests);
-}));
+router.get('/requests', asyncHandler(getDonorRequests));
+
+router.get('/donations', asyncHandler(getDonorDonations));
 
 router.post('/requests/:id/accept', asyncHandler(async (req, res) => {
   const donor = await Donor.findById(req.user.id);

@@ -1,0 +1,15 @@
+.rb-magnet-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.rb-magnet-inner {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-magnet-inner {
+    transform: none !important;
+    transition: none !important;
+  }
+}

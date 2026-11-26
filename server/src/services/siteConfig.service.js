@@ -1,55 +1,73 @@
 import SiteSettings from '../models/SiteSettings.js';
 
+const CACHE_TTL_MS = 60_000;
 let publicConfigCache = null;
 let publicConfigExpiresAt = 0;
 
-const byOrder = (left, right) => left.order - right.order;
-const publicLink = ({ _id, ...item }) => ({ ...item, id: String(_id) });
-const sectionLink = ({ _id, ...item }) => ({ ...item, id: String(_id) });
+const emptyConfig = () => ({
+  contactEmail: '',
+  contactPhone: '',
+  socialLinks: []
+});
 
 export function invalidateSiteConfigCache() {
   publicConfigCache = null;
   publicConfigExpiresAt = 0;
 }
 
-export async function getAdminSiteConfig() {
-  const settings = await SiteSettings.findById('site-settings').select('+siteDefaultsSeeded').lean();
-  if (!settings) throw new Error('Site configuration has not been seeded.');
+function formatAdminSettings(doc) {
+  if (!doc) return emptyConfig();
   return {
-    navLinks: (settings.navLinks || []).map(publicLink).sort(byOrder),
-    footerSections: (settings.footerSections || []).sort(byOrder),
-    footerLinks: (settings.footerLinks || []).map(sectionLink).sort(byOrder),
-    settings: {
-      ...settings.siteConfig,
-      socialLinks: (settings.siteConfig?.socialLinks || []).map(({ _id, ...link }) => link)
-    }
+    contactEmail: doc.contactEmail || '',
+    contactPhone: doc.contactPhone || '',
+    socialLinks: (doc.socialLinks || []).map(({ platform, url, isVisible }) => ({
+      platform,
+      url,
+      isVisible: Boolean(isVisible)
+    }))
   };
 }
 
-export function toPublicSiteConfig(adminConfig) {
+export function toPublicSiteConfig(doc) {
+  const formatted = formatAdminSettings(doc);
   return {
-    navbar: adminConfig.navLinks.filter((item) => item.isVisible).sort(byOrder),
-    footer: adminConfig.footerSections.filter((section) => section.isVisible).sort(byOrder).map((section) => ({
-      ...section,
-      links: adminConfig.footerLinks.filter((link) => link.sectionId === section.sectionId && link.isVisible).sort(byOrder)
-    })),
-    settings: {
-      ...adminConfig.settings,
-      socialLinks: (adminConfig.settings?.socialLinks || []).filter((link) => link.isVisible && link.url)
-    }
+    contactEmail: formatted.contactEmail,
+    contactPhone: formatted.contactPhone,
+    socialLinks: formatted.socialLinks.filter(
+      (item) => item.isVisible && item.url && item.url.startsWith('https://')
+    )
   };
+}
+
+export async function getAdminSiteSettings() {
+  const doc = await SiteSettings.findById('site-settings').lean();
+  return formatAdminSettings(doc);
 }
 
 export async function getPublicSiteConfig() {
-  if (publicConfigCache && publicConfigExpiresAt > Date.now()) return publicConfigCache;
-  const adminConfig = await getAdminSiteConfig();
-  publicConfigCache = toPublicSiteConfig(adminConfig);
-  publicConfigExpiresAt = Date.now() + 60_000;
+  if (publicConfigCache && publicConfigExpiresAt > Date.now()) {
+    return publicConfigCache;
+  }
+  const doc = await SiteSettings.findById('site-settings').lean();
+  publicConfigCache = toPublicSiteConfig(doc);
+  publicConfigExpiresAt = Date.now() + CACHE_TTL_MS;
   return publicConfigCache;
 }
 
-export async function saveSiteConfig(document) {
-  await document.save();
+export async function updateAdminSiteSettings(payload, adminId) {
+  const updated = await SiteSettings.findByIdAndUpdate(
+    'site-settings',
+    {
+      $set: {
+        contactEmail: payload.contactEmail,
+        contactPhone: payload.contactPhone,
+        socialLinks: payload.socialLinks,
+        updatedBy: adminId || null
+      }
+    },
+    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+  ).lean();
+
   invalidateSiteConfigCache();
-  return getAdminSiteConfig();
+  return formatAdminSettings(updated);
 }

@@ -1,61 +1,212 @@
-import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Dropdown, Offcanvas } from 'react-bootstrap';
 import { useAuth } from '../../context/AuthContext';
-import ThemeToggle from '../ThemeToggle';
-import { useSiteConfig } from '../../context/SiteConfigContext';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { NAVIGATION, ROLE_LINKS } from '../../config/navigation';
 import BrandLogo from '../BrandLogo';
+import ThemeToggle from '../ThemeToggle';
+import GooeyNav from '../reactbits/GooeyNav';
+import Magnet from '../reactbits/Magnet';
 
-function MenuItem({ item, onClick }) {
-  const isProtocolLink = /^(https?:|mailto:|tel:)/i.test(item.path);
-  const className = item.type === 'button'
-    ? 'btn btn-blood-primary btn-sm text-nowrap'
-    : 'nav-link text-dark fw-medium';
-  const targetProps = item.openInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {};
-  if (isProtocolLink) return <a href={item.path} className={className} onClick={onClick} {...targetProps}>{item.label}</a>;
-  if (item.type === 'button') return <Link to={item.path} className={className} onClick={onClick} {...targetProps}>{item.label}</Link>;
-  return <NavLink className={className} to={item.path} onClick={onClick} {...targetProps}>{item.label}</NavLink>;
+function getActiveCenterIndex(items, location) {
+  const fullPath = `${location.pathname}${location.search}`;
+  const exactMatch = items.findIndex((item) => item.path === fullPath);
+  if (exactMatch >= 0) return exactMatch;
+  return items.findIndex((item) => item.path.split('?')[0] === location.pathname);
 }
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
-  const { config, loading } = useSiteConfig();
-  const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
   const navigate = useNavigate();
+  const shouldReduce = useReducedMotion();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const close = () => setIsOpen(false);
-  const signOut = async () => {
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const handleLogout = async () => {
     await logout();
-    close();
+    setMobileOpen(false);
     navigate('/');
   };
-  const menuItems = config.navbar
-    .filter((item) => (!item.requiresAuth || isAuthenticated)
-      && (!item.roles?.length || item.roles.includes(user?.role))
-      && !(isAuthenticated && /^\/(login|register)(?:[?#]|$)/.test(item.path)))
-    .sort((a, b) => a.order - b.order);
+
+  const centerItems = NAVIGATION.navbar.center;
+  const activeIndex = getActiveCenterIndex(centerItems, location);
+  const rolePaths = ROLE_LINKS[user?.role] || { dashboard: '/', profile: '/' };
 
   return (
-    <nav className="navbar navbar-expand-lg sticky-top glass-navbar py-3">
-      <div className="container app-container">
-        <Link className="navbar-brand d-flex align-items-center m-0 p-0" to="/" onClick={close}>
-          <BrandLogo />
-        </Link>
-        <button className="navbar-toggler border-0 shadow-none" type="button" onClick={() => setIsOpen(!isOpen)} aria-label="Toggle navigation" aria-expanded={isOpen}>
-          <i className={`bi ${isOpen ? 'bi-x-lg' : 'bi-list'} fs-3`} />
-        </button>
-        <div className={`collapse navbar-collapse ${isOpen ? 'show' : ''}`}>
-          <ul className="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-2">
-            {loading ? <li className="site-nav-skeleton" aria-label="Loading navigation">{Array.from({ length: 9 }, (_, index) => <span key={index} />)}</li> : menuItems.map((item) => <li className="nav-item" key={item.id || `${item.path}-${item.label}`}><MenuItem item={item} onClick={close} /></li>)}
-          </ul>
-          <div className="d-flex align-items-center gap-2">
+    <>
+      <a href="#main-content" className="skip-to-content">
+        Skip to content
+      </a>
+
+      <nav
+        aria-label="Main"
+        className={`navbar sticky-top glass-navbar site-navbar ${scrolled ? 'is-scrolled' : ''} ${shouldReduce ? 'reduced-motion' : ''}`}
+      >
+        <div className="container app-container site-navbar-inner">
+          <Link className="navbar-brand d-flex align-items-center m-0 p-0 site-navbar-brand" to={NAVIGATION.brand.homePath}>
+            <BrandLogo height={scrolled && !shouldReduce ? 34 : 40} />
+          </Link>
+
+          <div className="d-none d-lg-flex align-items-center justify-content-center site-navbar-center">
+            <GooeyNav items={centerItems} activeIndex={activeIndex} />
+          </div>
+
+          <div className="d-none d-lg-flex align-items-center gap-2 site-navbar-actions">
+            <Magnet padding={28} magnetStrength={7}>
+              <Link to={NAVIGATION.navbar.cta.path} className="btn btn-blood-primary btn-sm text-nowrap site-cta-btn">
+                {NAVIGATION.navbar.cta.label}
+              </Link>
+            </Magnet>
+
             <ThemeToggle />
-            {isAuthenticated ? <>
-              <span className="badge bg-light text-dark border px-3 py-2 rounded-pill"><i className="bi bi-person-fill me-1 text-danger" />{user?.name}</span>
-              <button className="btn btn-sm btn-outline-secondary rounded-pill" onClick={signOut}><i className="bi bi-box-arrow-right me-1" />Logout</button>
-            </> : null}
+
+            {isAuthenticated ? (
+              <Dropdown align="end">
+                <Dropdown.Toggle variant="outline-secondary" size="sm" id="nav-profile-menu" className="site-profile-toggle">
+                  <i className="bi bi-person-circle me-1 text-danger" aria-hidden="true" />
+                  <span className="text-truncate" style={{ maxWidth: 110 }}>{user?.name || 'Account'}</span>
+                </Dropdown.Toggle>
+                <Dropdown.Menu>
+                  <Dropdown.Item as={Link} to={rolePaths.dashboard}>
+                    <i className="bi bi-speedometer2 me-2" aria-hidden="true" />Dashboard
+                  </Dropdown.Item>
+                  {user?.role !== 'admin' && (
+                    <Dropdown.Item as={Link} to={rolePaths.profile}>
+                      <i className="bi bi-person me-2" aria-hidden="true" />Profile
+                    </Dropdown.Item>
+                  )}
+                  <Dropdown.Divider />
+                  <Dropdown.Item onClick={handleLogout} className="text-danger">
+                    <i className="bi bi-box-arrow-right me-2" aria-hidden="true" />Logout
+                  </Dropdown.Item>
+                </Dropdown.Menu>
+              </Dropdown>
+            ) : (
+              <div className="d-flex align-items-center gap-1">
+                {NAVIGATION.navbar.auth.map((item) => (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className="btn btn-sm btn-outline-secondary site-auth-link"
+                    aria-current={location.pathname === item.path ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="d-flex d-lg-none align-items-center gap-2">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="btn btn-outline-secondary site-mobile-toggle"
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-offcanvas"
+              onClick={() => setMobileOpen(true)}
+            >
+              <i className="bi bi-list fs-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      <Offcanvas
+        id="mobile-nav-offcanvas"
+        show={mobileOpen}
+        onHide={() => setMobileOpen(false)}
+        placement="end"
+        aria-label="Mobile navigation"
+      >
+        <Offcanvas.Header closeButton>
+          <Offcanvas.Title>
+            <BrandLogo height={34} />
+          </Offcanvas.Title>
+        </Offcanvas.Header>
+        <Offcanvas.Body className="d-flex flex-column justify-content-between gap-3">
+          <ul className="list-unstyled d-flex flex-column gap-1 mb-0">
+            {centerItems.map((item, index) => {
+              const isActive = activeIndex === index;
+              return (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    className={`site-mobile-link ${isActive ? 'active' : ''}`}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="d-flex flex-column gap-2 pt-3 border-top">
+            <Link
+              to={NAVIGATION.navbar.cta.path}
+              className="btn btn-blood-primary w-100 site-mobile-btn"
+              onClick={() => setMobileOpen(false)}
+            >
+              {NAVIGATION.navbar.cta.label}
+            </Link>
+
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to={rolePaths.dashboard}
+                  className="btn btn-outline-secondary w-100 site-mobile-btn"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Dashboard
+                </Link>
+                {user?.role !== 'admin' && (
+                  <Link
+                    to={rolePaths.profile}
+                    className="btn btn-outline-secondary w-100 site-mobile-btn"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Profile
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-outline-danger w-100 site-mobile-btn"
+                  onClick={handleLogout}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              NAVIGATION.navbar.auth.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className="btn btn-outline-secondary w-100 site-mobile-btn"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))
+            )}
+          </div>
+        </Offcanvas.Body>
+      </Offcanvas>
+    </>
   );
 }

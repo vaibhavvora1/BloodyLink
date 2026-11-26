@@ -11,6 +11,7 @@ import { patientProfileUpdateSchema } from '../utils/authValidation.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendResponse } from '../utils/response.js';
 import { recordActivity } from '../services/activityLog.service.js';
+import { getPatientRequests } from '../controllers/dashboard.controller.js';
 
 const router = Router();
 router.use(authenticate, authorize('patient'));
@@ -46,10 +47,7 @@ router.post('/requests', asyncHandler(async (req, res) => {
   return sendResponse(res, 201, true, 'Blood request created', request);
 }));
 
-router.get('/requests', asyncHandler(async (req, res) => {
-  const requests = await BloodRequest.find({ patientId: req.user.id }).sort({ createdAt: -1 }).lean();
-  return sendResponse(res, 200, true, 'Your blood requests', requests);
-}));
+router.get('/requests', asyncHandler(getPatientRequests));
 
 router.get('/offers', asyncHandler(async (req, res) => {
   const query = { isActive: true };

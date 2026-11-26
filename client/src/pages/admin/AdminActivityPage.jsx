@@ -10,10 +10,7 @@ const navItems = [
   { label: 'Users', icon: 'bi-people', to: '/admin/users' },
   { label: 'Activity', icon: 'bi-clock-history', to: '/admin/activity' },
   { label: 'Analytics', icon: 'bi-bar-chart', to: '/admin/analytics' },
-  { label: 'Site Settings', icon: 'bi-sliders', to: '/admin/settings' },
-  { label: 'Navbar Manager', icon: 'bi-list', to: '/admin/site/navbar' },
-  { label: 'Footer Manager', icon: 'bi-layout-text-window', to: '/admin/site/footer' },
-  { label: 'Site Config', icon: 'bi-sliders', to: '/admin/site/settings' }
+  { label: 'Footer Contact & Social', icon: 'bi-sliders', to: '/admin/site-settings' }
 ];
 const csvCell = (value) => {
   let text = String(value ?? '');

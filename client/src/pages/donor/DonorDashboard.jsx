@@ -7,6 +7,8 @@ import StockSkeleton from '../../components/stock/StockSkeleton';
 import StatusBadge from '../../components/common/StatusBadge';
 import DonationRequestPanel from '../../components/donor/DonationRequestPanel';
 import Alert from '../../components/Alert';
+import DashboardLayout from '../../components/layout/DashboardLayout';
+import donorNavItems from '../../components/donor/donorNavItems';
 
 const idOf = (item) => item._id || item.id;
 const pageSize = 5;
@@ -66,9 +68,10 @@ export default function DonorDashboard() {
   const eligible = profile?.donationEligibility?.eligible !== false;
   const intervalDays = profile?.donationEligibility?.minimumIntervalDays;
 
-  if (loading) return <div className="container app-container py-5"><StockSkeleton count={4} /></div>;
+  if (loading) return <DashboardLayout title="Donor dashboard" roleLabel="Donor workspace" navItems={donorNavItems} onRefresh={load} loading><div className="container app-container py-5"><StockSkeleton count={4} /></div></DashboardLayout>;
 
   return (
+    <DashboardLayout title="Donor dashboard" roleLabel="Donor workspace" navItems={donorNavItems} onRefresh={load} loading={loading}>
     <div className="container app-container py-5">
       <div className="premium-card p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 border-danger-subtle bg-danger-subtle bg-opacity-10">
         <div className="d-flex align-items-center gap-3">
@@ -84,7 +87,10 @@ export default function DonorDashboard() {
           />
           <div><span className="badge bg-danger rounded-pill px-2 py-1 mb-1">Donor Dashboard</span><h1 className="h4 fw-bold mb-0">Donation History & Offers</h1></div>
         </div>
-        <Link to="/donor/requests" className="btn btn-blood-secondary btn-sm">Browse Open Requests</Link>
+        <div className="d-flex flex-wrap gap-2">
+          <Link to="/donor/donations" className="btn btn-blood-primary btn-sm">Donation History</Link>
+          <Link to="/donor/requests" className="btn btn-blood-secondary btn-sm">Browse Open Requests</Link>
+        </div>
       </div>
 
       {dashboardAlert && <Alert type={dashboardAlert.type} message={dashboardAlert.message} onClose={() => setDashboardAlert(null)} autoDismiss={5000} />}
@@ -155,5 +161,6 @@ export default function DonorDashboard() {
         ) : <div className="empty-state">No donation history yet.</div>}
       </section>
     </div>
+    </DashboardLayout>
   );
 }

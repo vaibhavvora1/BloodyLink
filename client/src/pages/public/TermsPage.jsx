@@ -2,7 +2,7 @@
 import React from 'react';
 import InfoLayout from '../../components/layout/InfoLayout';
 import siteConfig from '../../config/siteConfig';
-import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { NAVIGATION } from '../../config/navigation';
 
 const toc = [
   { id: 'eligibility', title: '1. User Eligibility' },
@@ -15,7 +15,6 @@ const toc = [
 ];
 
 export default function TermsPage() {
-  const { settings } = useSiteSettings();
   return (
     <InfoLayout
       title="Terms of Service"
@@ -50,7 +49,7 @@ export default function TermsPage() {
       <section id="notmedical" className="mb-4">
         <h2 className="h5 fw-bold text-dark">4. Non-Medical Intermediary Disclaimer</h2>
         <p className="text-muted small">
-          {settings.branding.siteName} is a technology facilitation service connecting voluntary donors and patients. {settings.branding.siteName} is not a blood bank, hospital, clinical laboratory, or medical practitioner. All clinical testing, cross-matching, screening, and transfusion decisions reside solely with licensed medical facilities.
+          {NAVIGATION.brand.name} is a technology facilitation service connecting voluntary donors and patients. {NAVIGATION.brand.name} is not a blood bank, hospital, clinical laboratory, or medical practitioner. All clinical testing, cross-matching, screening, and transfusion decisions reside solely with licensed medical facilities.
         </p>
       </section>
 
@@ -64,7 +63,7 @@ export default function TermsPage() {
       <section id="liability" className="mb-4">
         <h2 className="h5 fw-bold text-dark">6. Limitation of Liability</h2>
         <p className="text-muted small">
-          To the maximum extent permitted by law, {settings.branding.siteName} and its operators shall not be liable for any indirect, incidental, punitive, or consequential damages resulting from donor non-attendance, medical transfusion reactions, or hospital coordination delays.
+          To the maximum extent permitted by law, {NAVIGATION.brand.name} and its operators shall not be liable for any indirect, incidental, punitive, or consequential damages resulting from donor non-attendance, medical transfusion reactions, or hospital coordination delays.
         </p>
       </section>
 
