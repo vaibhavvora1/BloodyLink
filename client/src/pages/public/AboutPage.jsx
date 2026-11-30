@@ -8,6 +8,7 @@ export default function AboutPage() {
     <InfoLayout
       title={`About ${NAVIGATION.brand.name}`}
       subtitle="Eliminating barriers and delays between voluntary blood donors and patients across India."
+      canonical="/about"
       metaDescription="Learn about Bloodlink's mission, voluntary ethos, and transparent emergency blood linking network."
     >
       <div className="mb-4">

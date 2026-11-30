@@ -3,9 +3,10 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ToastContainer } from 'react-toastify';
 import { HelmetProvider } from 'react-helmet-async';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { SiteConfigProvider } from './context/SiteConfigContext';
+import { MAINTENANCE_CONFIG } from './config/maintenance';
 import SmoothScroll from './components/common/SmoothScroll';
 import ScrollToTop from './components/ScrollToTop';
 import Navbar from './components/layout/Navbar';
@@ -35,6 +36,7 @@ const CookiePolicyPage = lazy(() => import('./pages/public/CookiePolicyPage'));
 const MedicalDisclaimerPage = lazy(() => import('./pages/public/MedicalDisclaimerPage'));
 const ContactPage = lazy(() => import('./pages/public/ContactPage'));
 const AboutPage = lazy(() => import('./pages/public/AboutPage'));
+const MaintenancePage = lazy(() => import('./pages/public/MaintenancePage'));
 const FooterSiteSettingsPage = lazy(() => import('./pages/admin/FooterSiteSettingsPage'));
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
 const AdminActivityPage = lazy(() => import('./pages/admin/AdminActivityPage'));
@@ -71,10 +73,26 @@ function PageLoader() {
 
 function AnimatedRoutes() {
   const location = useLocation();
+  const { user } = useAuth();
+
+  const isMaintenanceBypass =
+    location.pathname === '/maintenance' ||
+    location.pathname === adminLoginPath ||
+    (user?.role === 'admin' && location.pathname.startsWith('/admin'));
+
+  if (MAINTENANCE_CONFIG.enabled && !isMaintenanceBypass) {
+    return (
+      <main id="main-content" className="flex-grow-1 d-flex flex-column">
+        <Suspense fallback={<PageLoader />}>
+          <MaintenancePage />
+        </Suspense>
+      </main>
+    );
+  }
 
   return (
     <AnimatePresence mode="wait">
-      <motion.div
+      <motion.main
         id="main-content"
         key={location.pathname}
         initial={{ opacity: 0, y: 8 }}
@@ -100,10 +118,13 @@ function AnimatedRoutes() {
             <Route path="/faq" element={<FaqPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/terms-and-conditions" element={<TermsPage />} />
             <Route path="/cookie-policy" element={<CookiePolicyPage />} />
             <Route path="/medical-disclaimer" element={<MedicalDisclaimerPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/maintenance" element={<MaintenancePage />} />
+            <Route path="/404" element={<NotFoundPage />} />
 
             {/* Protected Routes */}
             <Route path="/donor/dashboard" element={<ProtectedRoute allowedRoles={['donor']}><DonorDashboard /></ProtectedRoute>} />
@@ -126,7 +147,7 @@ function AnimatedRoutes() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
-      </motion.div>
+      </motion.main>
     </AnimatePresence>
   );
 }

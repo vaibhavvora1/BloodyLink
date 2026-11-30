@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import SEO from '../../components/common/SEO';
 import GlareCard from '../../components/ui/GlareCard';
 import AnimatedContent from '../../components/ui/AnimatedContent';
 
@@ -8,6 +9,11 @@ export default function DonorHomePage() {
   const { user } = useAuth();
   return (
     <div className="container app-container py-5">
+      <SEO
+        title="Find Verified Donors | BloodLink"
+        description="Connect with verified voluntary blood donors while keeping personal donor contact details protected."
+        noindex
+      />
       <AnimatedContent>
         <GlareCard className="text-center mx-auto p-4 p-md-5 overflow-hidden" style={{ maxWidth: 680 }}>
           <img

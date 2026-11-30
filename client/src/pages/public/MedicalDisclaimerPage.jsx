@@ -8,6 +8,7 @@ export default function MedicalDisclaimerPage() {
     <InfoLayout
       title="Medical Disclaimer"
       subtitle="Crucial safety boundaries and clinical limitations of Bloodlink."
+      canonical="/medical-disclaimer"
       metaDescription="Important medical disclaimer regarding Bloodlink as a non-clinical digital coordination directory."
     >
       <div className="alert alert-danger p-4 mb-4">

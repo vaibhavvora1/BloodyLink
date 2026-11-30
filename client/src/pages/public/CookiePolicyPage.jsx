@@ -14,6 +14,7 @@ export default function CookiePolicyPage() {
       title="Cookie & Storage Policy"
       subtitle="How Bloodlink uses local storage and cookies to maintain security and deliver services."
       toc={toc}
+      canonical="/cookie-policy"
       metaDescription="Details on essential session cookies, local storage preferences, and privacy controls on Bloodlink."
     >
       <section id="whatarecookies" className="mb-4">

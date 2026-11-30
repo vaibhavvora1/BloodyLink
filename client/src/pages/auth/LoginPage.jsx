@@ -8,6 +8,7 @@ import { validators } from '../../utils/validators';
 import FormInput from '../../components/forms/FormInput';
 import PasswordInput from '../../components/forms/PasswordInput';
 import Alert from '../../components/Alert';
+import SEO from '../../components/common/SEO';
 
 const initialValues = { role: 'donor', email: '', password: '' };
 
@@ -62,6 +63,7 @@ export default function LoginPage() {
 
   return (
     <div className="container app-container py-5">
+      <SEO title="Sign In | BloodLink" description="Sign in to your BloodLink donor or patient account." noindex nofollow />
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="premium-card mx-auto p-4" style={{ maxWidth: '440px' }}>
         <div className="text-center mb-4">
           <div className="d-flex justify-content-center mb-2"><BrandLogo height={64} /></div>

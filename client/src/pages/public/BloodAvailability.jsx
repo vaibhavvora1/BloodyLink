@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import api from '../../services/api';
+import SEO from '../../components/common/SEO';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../../utils/seoSchema';
 import StockSkeleton from '../../components/stock/StockSkeleton';
 import StockError from '../../components/stock/StockError';
 import AnimatedContent from '../../components/ui/AnimatedContent';
@@ -36,6 +38,15 @@ export default function BloodAvailability() {
 
   return (
     <div className="container app-container py-5">
+      <SEO
+        title="Live Blood Availability | BloodLink"
+        description="Search available blood units by blood group on BloodLink."
+        canonical="/availability"
+        jsonLd={[
+          buildWebPageSchema({ title: 'Live Blood Availability | BloodLink', description: 'Search available blood units by blood group on BloodLink.', path: '/availability' }),
+          buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Blood Availability', path: '/availability' }])
+        ]}
+      />
       <AnimatedContent>
         <div className="text-center mb-4">
           <span className="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 mb-2">

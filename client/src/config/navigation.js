@@ -65,7 +65,7 @@ export const NAVIGATION = {
         title: 'Legal',
         links: [
           { label: 'Privacy Policy', path: '/privacy-policy' },
-          { label: 'Terms of Service', path: '/terms' },
+          { label: 'Terms & Conditions', path: '/terms-and-conditions' },
           { label: 'Cookie Policy', path: '/cookie-policy' }
         ]
       }

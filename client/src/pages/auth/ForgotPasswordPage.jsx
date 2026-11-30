@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import FormInput from '../../components/forms/FormInput';
 import Alert from '../../components/Alert';
+import SEO from '../../components/common/SEO';
 import BrandLogo from '../../components/BrandLogo';
 import api from '../../services/api';
 
@@ -31,6 +32,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="container app-container py-5">
+      <SEO title="Forgot Password | BloodLink" description="Reset your BloodLink account password." noindex nofollow />
       <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="premium-card mx-auto form-animate p-4" style={{ maxWidth: 440 }}>
         <div className="text-center mb-4">
           <div className="d-flex justify-content-center mb-2"><BrandLogo height={64} /></div>

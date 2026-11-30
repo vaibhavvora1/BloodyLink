@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import BrandLogo from '../../components/BrandLogo';
 import Alert from '../../components/Alert';
+import SEO from '../../components/common/SEO';
 import api from '../../services/api';
 
 const resetDetails = () => {
@@ -34,7 +35,8 @@ export default function ResetPasswordPage() {
     } finally { setLoading(false); }
   };
 
-  return <main className="container app-container py-5">
+  return <div className="container app-container py-5">
+    <SEO title="Reset Password | BloodLink" description="Set a new password for your BloodLink account." noindex nofollow />
     <section className="premium-card mx-auto p-4" style={{ maxWidth: 480 }}>
       <div className="d-flex justify-content-center mb-3"><BrandLogo height={56} /></div>
       <h1 className="h3 text-center">Set a new password</h1>
@@ -49,5 +51,5 @@ export default function ResetPasswordPage() {
           <button type="submit" className="btn btn-blood-primary w-100" disabled={loading}>{loading ? 'Updating…' : 'Update password'}</button>
         </form>}
     </section>
-  </main>;
+  </div>;
 }

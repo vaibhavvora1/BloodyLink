@@ -59,8 +59,8 @@ export default function CookieConsent() {
           <div className="row align-items-center g-3">
             <div className="col-12 col-lg-8">
               <div className="d-flex align-items-center gap-2 mb-1">
-                <i className="bi bi-shield-check text-danger fs-5" />
-                <h3 className="h6 fw-bold mb-0 text-dark">Cookie &amp; Privacy Choices</h3>
+                <i className="bi bi-shield-check text-danger fs-5" aria-hidden="true" />
+                <h2 className="h6 fw-bold mb-0 text-dark">Cookie &amp; Privacy Choices</h2>
               </div>
               <p className="small text-muted mb-0">
                 We use essential session tokens to verify donor requests and preserve your theme choice.                 Optional, privacy-friendly page analytics run only with your consent. We store a daily-rotating hashed visitor ID, page path, date, device category, and referring site for up to 90 days. Review our{' '}

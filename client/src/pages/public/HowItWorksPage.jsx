@@ -16,6 +16,7 @@ export default function HowItWorksPage() {
       title="How Bloodlink Works"
       subtitle="A seamless 4-step coordination model connecting verified donors with urgent patient requests across India."
       toc={toc}
+      canonical="/how-it-works"
       metaDescription="Learn how voluntary blood donors and patients connect directly and safely on Bloodlink."
     >
       <section id="donors" className="mb-5">

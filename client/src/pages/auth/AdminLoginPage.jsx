@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import FormInput from '../../components/forms/FormInput';
 import PasswordInput from '../../components/forms/PasswordInput';
 import Alert from '../../components/Alert';
+import SEO from '../../components/common/SEO';
 import BrandLogo from '../../components/BrandLogo';
 
 export default function AdminLoginPage() {
@@ -48,6 +49,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="container app-container py-5">
+      <SEO title="Administrative Portal | BloodLink" description="Restricted BloodLink administrative login." noindex nofollow />
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}

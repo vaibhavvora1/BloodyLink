@@ -144,6 +144,16 @@ small { font-size: 14px; color: var(--color-text-muted); }
 @media (max-width: 575.98px) { .skeleton-row { grid-template-columns: 1fr 1fr; } .hospital-row { align-items: flex-start; flex-direction: column; } }
 
 /* Reduced Motion Override */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-accent, #C9A24B);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

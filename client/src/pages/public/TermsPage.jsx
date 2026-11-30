@@ -1,76 +1,139 @@
-/* DRAFT TEMPLATE: This document must be reviewed by a qualified Indian legal counsel before deployment. */
+/* DRAFT TEMPLATE: Review with qualified legal counsel before production publication. */
 import React from 'react';
+import { Link } from 'react-router-dom';
 import InfoLayout from '../../components/layout/InfoLayout';
-import siteConfig from '../../config/siteConfig';
 import { NAVIGATION } from '../../config/navigation';
+import { useSiteConfig } from '../../context/SiteConfigContext';
+
+const sections = [
+  {
+    id: 'introduction',
+    title: '1. Introduction',
+    body: `${NAVIGATION.brand.name} is a digital coordination platform designed to help connect voluntary blood donors, patients, and hospital coordinators.`
+  },
+  {
+    id: 'acceptance',
+    title: '2. Acceptance of Terms',
+    body: `By accessing or using ${NAVIGATION.brand.name}, you agree to follow these Terms and Conditions. If you do not agree, please discontinue use of the platform.`
+  },
+  {
+    id: 'eligibility',
+    title: '3. Eligibility Requirements',
+    body: 'Users must be at least 18 years of age and legally capable of entering into binding agreements. Blood donors must also satisfy medical screening performed by qualified healthcare staff at the time of donation.'
+  },
+  {
+    id: 'registration',
+    title: '4. Account Registration & Responsibilities',
+    body: 'You agree to provide accurate registration details, keep your password confidential, and notify administrators promptly if you suspect unauthorized account access.'
+  },
+  {
+    id: 'donor-recipient',
+    title: '5. Blood Donor & Recipient Responsibilities',
+    body: 'Donors are responsible for keeping availability and contact details accurate and participating strictly on a voluntary basis. Recipients and families are responsible for verifying clinical compatibility and hospital procedures directly with licensed medical staff.'
+  },
+  {
+    id: 'usage-guidelines',
+    title: '6. Platform Usage Guidelines',
+    body: 'Use the platform only for lawful, good-faith blood donation coordination, availability lookup, and authorized administrative management.'
+  },
+  {
+    id: 'prohibited',
+    title: '7. Acceptable & Prohibited Activities',
+    body: 'Commercial buying, selling, bartering, or financial compensation for blood or blood components is strictly prohibited. Submitting false requests, scraping user data, harassing users, or attempting to bypass security controls is forbidden.'
+  },
+  {
+    id: 'ugc',
+    title: '8. User-Generated Content',
+    body: 'Information you submit (such as profile fields, blood requests, and notes) must be truthful, non-defamatory, and free of unlawful or harmful material.'
+  },
+  {
+    id: 'medical-disclaimer',
+    title: '9. Medical Disclaimer',
+    body: `${NAVIGATION.brand.name} is not a healthcare provider, blood bank, hospital, clinical laboratory, or legally certified medical organization. Always seek qualified medical care and call local emergency services (such as 112) during life-threatening emergencies.`
+  },
+  {
+    id: 'limitations',
+    title: '10. BloodLink Platform Limitations',
+    body: `${NAVIGATION.brand.name} facilitates digital discovery and coordination only. It does not collect, test, store, or transport blood and cannot guarantee donor availability, response times, or blood supply.`
+  },
+  {
+    id: 'privacy',
+    title: '11. Privacy & Personal Data',
+    body: 'Personal data handling is governed by our Privacy Policy. Donor contact details remain masked until an authorized match workflow occurs.'
+  },
+  {
+    id: 'availability',
+    title: '12. Platform Availability',
+    body: 'We aim to keep the platform reliable, but uninterrupted availability is not guaranteed. Features may be paused temporarily for maintenance or security updates.'
+  },
+  {
+    id: 'liability',
+    title: '13. Limitation of Liability',
+    body: `To the fullest extent permitted by applicable law, ${NAVIGATION.brand.name} and its operators are not liable for indirect, incidental, or consequential damages arising from platform downtime, donor non-attendance, or clinical outcomes.`
+  },
+  {
+    id: 'third-party',
+    title: '14. Third-Party Services',
+    body: 'External links or infrastructure services (such as hosting or email delivery) are subject to their own terms and privacy practices.'
+  },
+  {
+    id: 'termination',
+    title: '15. Suspension & Termination',
+    body: 'Accounts that violate these terms, submit fraudulent requests, or engage in prohibited conduct may be suspended or terminated by administrators.'
+  },
+  {
+    id: 'changes',
+    title: '16. Changes to Terms',
+    body: 'These draft terms may be updated as the platform evolves. Continued use after updates indicates acceptance of the revised terms.'
+  }
+];
 
 const toc = [
-  { id: 'eligibility', title: '1. User Eligibility' },
-  { id: 'nobloodsale', title: '2. Prohibition of Commercial Blood Transactions' },
-  { id: 'accuracy', title: '3. Accurate Information & Accounts' },
-  { id: 'notmedical', title: '4. Non-Medical Intermediary Disclaimer' },
-  { id: 'prohibited', title: '5. Prohibited Conduct' },
-  { id: 'liability', title: '6. Limitation of Liability' },
-  { id: 'jurisdiction', title: '7. Governing Law & Jurisdiction' }
+  ...sections.map(({ id, title }) => ({ id, title })),
+  { id: 'contact', title: '17. Contact Information' }
 ];
 
 export default function TermsPage() {
+  const { config } = useSiteConfig();
+
   return (
     <InfoLayout
-      title="Terms of Service"
-      subtitle="Rules and governance governing the voluntary blood donation matching service."
+      title="Terms and Conditions"
+      subtitle="Guidelines and responsibilities governing voluntary use of the BloodLink platform."
       toc={toc}
-      metaDescription="Bloodlink Terms of Service regarding voluntary blood donations, account guidelines, and liability boundaries."
+      canonical="/terms-and-conditions"
+      metaDescription="Draft Terms and Conditions for BloodLink covering eligibility, voluntary blood donation rules, medical disclaimer, and platform limitations."
     >
-      <section id="eligibility" className="mb-4">
-        <h2 className="h5 fw-bold text-dark">1. User Eligibility</h2>
-        <p className="text-muted small">
-          You must be at least 18 years of age and legally competent to enter into binding contracts under Indian law. By registering, you warrant that all information supplied is truthful and accurate.
+      <div className="alert alert-warning py-2 px-3 small mb-4" role="note">
+        <i className="bi bi-info-circle-fill me-2" aria-hidden="true" />
+        <strong>Draft Notice:</strong> These Terms and Conditions are a draft template and require review by qualified legal counsel prior to formal publication.
+      </div>
+
+      {sections.map((section) => (
+        <section id={section.id} className="mb-4" key={section.id}>
+          <h2 className="h5 fw-bold text-dark">{section.title}</h2>
+          <p className="text-muted small mb-0">{section.body}</p>
+        </section>
+      ))}
+
+      <section id="contact">
+        <h2 className="h5 fw-bold text-dark">17. Contact Information</h2>
+        <p className="text-muted small mb-2">
+          Questions about these Terms and Conditions can be submitted through our{' '}
+          <Link to="/contact" className="text-danger fw-semibold text-decoration-none">Contact page</Link>
+          {config.contactEmail ? (
+            <>
+              {' '}or by emailing{' '}
+              <a href={`mailto:${config.contactEmail}`} className="text-danger text-decoration-none">
+                {config.contactEmail}
+              </a>
+            </>
+          ) : null}
+          .
         </p>
-      </section>
-
-      <section id="nobloodsale" className="mb-4">
-        <h2 className="h5 fw-bold text-dark text-danger">
-          2. Absolute Prohibition of Commercial Blood Transactions
-        </h2>
-        <div className="alert alert-danger py-2 px-3 small">
-          <i className="bi bi-shield-slash-fill me-1" />
-          <strong>Legal Mandate:</strong> Commercial sale, purchase, financial compensation, or barter for human blood or blood components is strictly forbidden under the National Blood Policy and the Drugs and Cosmetics Act. Bloodlink enforces zero tolerance; any commercial transaction attempts will result in immediate termination and referral to law enforcement.
-        </div>
-      </section>
-
-      <section id="accuracy" className="mb-4">
-        <h2 className="h5 fw-bold text-dark">3. Accurate Information &amp; Accounts</h2>
-        <p className="text-muted small">
-          Users are solely responsible for maintaining the confidentiality of login credentials and for all activities under their accounts. You agree to notify us immediately of any unauthorized account access.
-        </p>
-      </section>
-
-      <section id="notmedical" className="mb-4">
-        <h2 className="h5 fw-bold text-dark">4. Non-Medical Intermediary Disclaimer</h2>
-        <p className="text-muted small">
-          {NAVIGATION.brand.name} is a technology facilitation service connecting voluntary donors and patients. {NAVIGATION.brand.name} is not a blood bank, hospital, clinical laboratory, or medical practitioner. All clinical testing, cross-matching, screening, and transfusion decisions reside solely with licensed medical facilities.
-        </p>
-      </section>
-
-      <section id="prohibited" className="mb-4">
-        <h2 className="h5 fw-bold text-dark">5. Prohibited Conduct</h2>
-        <p className="text-muted small">
-          You agree not to impersonate any individual, submit fraudulent patient requisitions, spam registered members, or harvest private user details.
-        </p>
-      </section>
-
-      <section id="liability" className="mb-4">
-        <h2 className="h5 fw-bold text-dark">6. Limitation of Liability</h2>
-        <p className="text-muted small">
-          To the maximum extent permitted by law, {NAVIGATION.brand.name} and its operators shall not be liable for any indirect, incidental, punitive, or consequential damages resulting from donor non-attendance, medical transfusion reactions, or hospital coordination delays.
-        </p>
-      </section>
-
-      <section id="jurisdiction">
-        <h2 className="h5 fw-bold text-dark">7. Governing Law &amp; Jurisdiction</h2>
         <p className="text-muted small mb-0">
-          These terms are governed by the laws of India. Any disputes arising in connection with these terms shall be subject to the exclusive jurisdiction of the competent courts in {siteConfig.jurisdiction}.
+          Please also review our <Link to="/privacy-policy" className="text-danger">Privacy Policy</Link> and{' '}
+          <Link to="/medical-disclaimer" className="text-danger">Medical Disclaimer</Link>.
         </p>
       </section>
     </InfoLayout>

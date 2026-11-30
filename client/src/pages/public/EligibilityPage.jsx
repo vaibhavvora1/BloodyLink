@@ -22,6 +22,7 @@ export default function EligibilityPage() {
     <InfoLayout
       title="Donor Eligibility Guidelines"
       subtitle="Basic medical criteria to ensure safe voluntary blood donation for both donor and recipient."
+      canonical="/eligibility"
       metaDescription="Check blood donation eligibility requirements, intervals, and temporary deferrals on Bloodlink."
     >
       <div className="row g-3 mb-4">

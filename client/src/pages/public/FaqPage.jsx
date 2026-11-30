@@ -35,6 +35,7 @@ export default function FaqPage() {
     <InfoLayout
       title="Frequently Asked Questions"
       subtitle="Find answers to common questions about donating, requesting blood, safety, and privacy."
+      canonical="/faq"
       metaDescription="Frequently asked questions about voluntary blood donation, patient emergency requests, and privacy on Bloodlink."
     >
       <script type="application/ld+json">

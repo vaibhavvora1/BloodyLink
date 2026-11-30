@@ -13,8 +13,8 @@ export default function UserConfirmModal({ action, user, busy, onCancel, onConfi
     unverify: 'Remove this user’s verification?',
     delete: 'Delete this user’s personal data and deactivate the account? Re-enter your admin password to confirm.'
   };
-  return <Modal show={!!action} onHide={onCancel} centered>
-    <Modal.Header closeButton><Modal.Title>Confirm administrator action</Modal.Title></Modal.Header>
+  return <Modal show={!!action} onHide={onCancel} centered aria-labelledby="user-confirm-modal-title">
+    <Modal.Header closeButton><Modal.Title id="user-confirm-modal-title">Confirm administrator action</Modal.Title></Modal.Header>
     <Modal.Body>
       <p>{labels[action?.type] || 'Confirm this action.'}</p>
       {needsPassword && <div><label className="form-label" htmlFor="admin-confirm-password">Admin password</label><input id="admin-confirm-password" type="password" className="form-control" autoComplete="current-password" value={adminPassword} onChange={(event) => setAdminPassword(event.target.value)} required /></div>}

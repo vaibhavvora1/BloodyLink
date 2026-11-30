@@ -16,6 +16,7 @@ export default function ContactPage() {
     <InfoLayout
       title="Contact Us & Emergency Help"
       subtitle="Reach our voluntary coordination desk, report operational issues, or contact our Grievance Officer."
+      canonical="/contact"
       metaDescription="Contact Bloodlink emergency desk, voluntary donor support, and grievance contact details."
     >
       <div className="row g-4">

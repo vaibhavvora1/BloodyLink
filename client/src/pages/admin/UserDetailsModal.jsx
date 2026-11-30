@@ -10,8 +10,8 @@ const displayValue = (key, value) => {
 };
 
 export default function UserDetailsModal({ user, activity, onHide }) {
-  return <Modal show={!!user} onHide={onHide} centered size="lg">
-    <Modal.Header closeButton><Modal.Title>User details</Modal.Title></Modal.Header>
+  return <Modal show={!!user} onHide={onHide} centered size="lg" aria-labelledby="user-details-modal-title">
+    <Modal.Header closeButton><Modal.Title id="user-details-modal-title">User details</Modal.Title></Modal.Header>
     <Modal.Body>
       {user && <div className="row g-2 mb-4">{fields.map((field) => <div className="col-12 col-sm-6" key={field}>
         <div className="border rounded-2 p-2"><small className="text-muted d-block">{field}</small><span>{displayValue(field, user[field])}</span></div>

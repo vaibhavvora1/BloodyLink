@@ -10,9 +10,9 @@ export default function UserEditModal({ user, saving, onHide, onSave }) {
     <label className="form-label" htmlFor={`user-edit-${key}`}>{label}</label>
     <input id={`user-edit-${key}`} className="form-control" value={form[key] || ''} onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))} required />
   </div>;
-  return <Modal show={!!user} onHide={onHide} centered>
+  return <Modal show={!!user} onHide={onHide} centered aria-labelledby="user-edit-modal-title">
     <form onSubmit={(event) => { event.preventDefault(); onSave(form); }}>
-      <Modal.Header closeButton><Modal.Title>Edit basic information</Modal.Title></Modal.Header>
+      <Modal.Header closeButton><Modal.Title id="user-edit-modal-title">Edit basic information</Modal.Title></Modal.Header>
       <Modal.Body>
         {user && <><p className="small text-muted">Email and role cannot be changed here.</p>{field('name', 'Name')}{field('phone', 'Phone')}{field('city', 'City')}
           <label className="form-label" htmlFor="user-edit-bloodGroup">Blood group</label>

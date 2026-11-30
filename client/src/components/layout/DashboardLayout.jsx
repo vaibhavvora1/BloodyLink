@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import SEO from '../common/SEO';
 import ThemeToggle from '../ThemeToggle';
 import SlimDashboardFooter from '../SlimDashboardFooter';
 import BrandLogo from '../BrandLogo';
@@ -52,9 +53,22 @@ function SidebarContent({ navItems, roleLabel, onNavigate }) {
 
 export default function DashboardLayout({ title, roleLabel, navItems, children, onRefresh, loading }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const menuBtnRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const wasOpenRef = useRef(false);
   const location = useLocation();
 
   useEffect(() => setDrawerOpen(false), [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (drawerOpen) {
+      wasOpenRef.current = true;
+      closeBtnRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      menuBtnRef.current?.focus();
+    }
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -71,6 +85,7 @@ export default function DashboardLayout({ title, roleLabel, navItems, children, 
 
   return (
     <div className="dashboard-shell">
+      <SEO title={title ? `${title} | BloodLink` : 'Dashboard | BloodLink'} description={`${roleLabel} workspace on BloodLink.`} noindex nofollow />
       <aside className="dashboard-sidebar" aria-label={`${roleLabel} sidebar`}>
         <SidebarContent navItems={navItems} roleLabel={roleLabel} />
       </aside>
@@ -91,7 +106,7 @@ export default function DashboardLayout({ title, roleLabel, navItems, children, 
       >
         <div className="dashboard-drawer-header">
           <span>{roleLabel}</span>
-          <button type="button" className="dashboard-close" aria-label="Close navigation menu" onClick={() => setDrawerOpen(false)}>
+          <button ref={closeBtnRef} type="button" className="dashboard-close" aria-label="Close navigation menu" onClick={() => setDrawerOpen(false)}>
             <i className="bi bi-x-lg" aria-hidden="true" />
           </button>
         </div>
@@ -101,6 +116,7 @@ export default function DashboardLayout({ title, roleLabel, navItems, children, 
       <div className="dashboard-workspace">
         <header className="dashboard-topbar">
           <button
+            ref={menuBtnRef}
             type="button"
             className="dashboard-menu-button"
             aria-label="Open navigation menu"

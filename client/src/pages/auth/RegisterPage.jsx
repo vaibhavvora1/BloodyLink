@@ -9,6 +9,7 @@ import FormInput from '../../components/forms/FormInput';
 import PasswordInput from '../../components/forms/PasswordInput';
 import BloodGroupSelect from '../../components/forms/BloodGroupSelect';
 import Alert from '../../components/Alert';
+import SEO from '../../components/common/SEO';
 
 const initialValues = {
   role: 'donor', name: '', email: '', phone: '',
@@ -70,6 +71,7 @@ export default function RegisterPage() {
 
   return (
     <div className="container app-container py-5">
+      <SEO title="Create Account | BloodLink" description="Register as a voluntary blood donor or patient on BloodLink." noindex nofollow />
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="premium-card mx-auto p-4" style={{ maxWidth: '520px' }}>
         <div className="text-center mb-4">
           <div className="d-flex justify-content-center mb-2"><BrandLogo height={64} /></div>

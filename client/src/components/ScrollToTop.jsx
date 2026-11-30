@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import '../styles/scrollToTop.css';
 
 export function RouteScrollReset() {
@@ -14,6 +15,7 @@ export function RouteScrollReset() {
 
 export default function ScrollToTop({ threshold = 300 }) {
   const [visible, setVisible] = useState(false);
+  const shouldReduce = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -32,7 +34,7 @@ export default function ScrollToTop({ threshold = 300 }) {
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: shouldReduce ? 'auto' : 'smooth'
     });
   };
 
