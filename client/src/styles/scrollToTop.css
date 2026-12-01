@@ -2,8 +2,8 @@
 
 .bl-scroll-top-btn {
   position: fixed;
-  bottom: 28px;
-  right: 28px;
+  bottom: 100px;
+  right: 37px;
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -42,10 +42,17 @@
   outline-offset: 3px;
 }
 
+@media (max-width: 991.98px) {
+  .bl-scroll-top-btn {
+    bottom: 90px;
+    right: 29px;
+  }
+}
+
 @media (max-width: 576px) {
   .bl-scroll-top-btn {
-    bottom: 20px;
-    right: 20px;
+    bottom: 84px;
+    right: 24px;
     width: 40px;
     height: 40px;
     font-size: 18px;

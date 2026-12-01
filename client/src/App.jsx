@@ -9,6 +9,7 @@ import { SiteConfigProvider } from './context/SiteConfigContext';
 import { MAINTENANCE_CONFIG } from './config/maintenance';
 import SmoothScroll from './components/common/SmoothScroll';
 import ScrollToTop from './components/ScrollToTop';
+import FloatingWhatsApp from './components/FloatingWhatsApp';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
@@ -168,6 +169,7 @@ export default function App() {
                 </div>
                 <CookieConsent />
                 <ScrollToTop />
+                <FloatingWhatsApp />
                 <ToastContainer position="top-right" autoClose={4000} hideProgressBar theme="colored" />
               </BrowserRouter>
             </SmoothScroll>
