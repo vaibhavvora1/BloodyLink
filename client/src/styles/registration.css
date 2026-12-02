@@ -1,0 +1,96 @@
+.reg-wizard-card {
+  max-width: 640px;
+}
+
+.reg-role-card {
+  border: 2px solid var(--color-border, #ECE7E2);
+  border-radius: var(--radius-sm, 10px);
+  background: var(--color-surface, #FFFFFF);
+  padding: 12px 14px;
+  text-align: left;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  cursor: pointer;
+}
+
+.reg-role-card.active {
+  border-color: var(--color-primary, #B3122B);
+  background: var(--color-primary-light, #FBEAEC);
+  box-shadow: var(--shadow-sm);
+}
+
+.reg-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px 0;
+}
+
+.reg-step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  position: relative;
+}
+
+.reg-step-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 2px solid var(--color-border, #ECE7E2);
+  background: var(--color-surface, #FFFFFF);
+  color: var(--color-text-muted, #6B6B76);
+}
+
+.reg-step-item.active .reg-step-badge {
+  border-color: var(--color-primary, #B3122B);
+  background: var(--color-primary, #B3122B);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(201, 162, 75, 0.28);
+}
+
+.reg-step-item.completed .reg-step-badge {
+  border-color: var(--color-accent, #C9A24B);
+  background: var(--color-accent-light, #F7F0DC);
+  color: var(--color-primary, #B3122B);
+}
+
+.reg-step-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #6B6B76);
+}
+
+.reg-step-item.active .reg-step-label {
+  color: var(--color-primary, #B3122B);
+}
+
+.reg-review-box {
+  border: 1px solid var(--color-border, #ECE7E2);
+  border-radius: var(--radius-sm, 10px);
+  padding: 14px 16px;
+  background: var(--color-bg, #FBF9F7);
+}
+
+@media (max-width: 575.98px) {
+  .reg-stepper {
+    gap: 4px;
+  }
+
+  .reg-step-label {
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-role-card {
+    transition: none !important;
+  }
+}

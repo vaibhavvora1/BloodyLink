@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ToastContainer } from 'react-toastify';
@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { SiteConfigProvider } from './context/SiteConfigContext';
 import { MAINTENANCE_CONFIG } from './config/maintenance';
+import { useReducedMotion } from './hooks/useReducedMotion';
 import SmoothScroll from './components/common/SmoothScroll';
 import ScrollToTop from './components/ScrollToTop';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
@@ -14,18 +15,20 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
 import ProtectedRoute from './components/common/ProtectedRoute';
+import Loader from './components/common/Loader';
 import PageViewTracker from './components/PageViewTracker';
 
-// Eager public routes
-import Landing from './pages/public/Landing';
-import BloodAvailability from './pages/public/BloodAvailability';
-import DonorHomePage from './pages/public/DonorHomePage';
-import NotFoundPage from './pages/public/NotFoundPage';
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import AdminLoginPage from './pages/auth/AdminLoginPage';
-import ResetPasswordPage from './pages/auth/ResetPasswordPage';
+// Lazy loaded public, auth & dev routes
+const Landing = lazy(() => import('./pages/public/Landing'));
+const BloodAvailability = lazy(() => import('./pages/public/BloodAvailability'));
+const DonorHomePage = lazy(() => import('./pages/public/DonorHomePage'));
+const NotFoundPage = lazy(() => import('./pages/public/NotFoundPage'));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const AdminLoginPage = lazy(() => import('./pages/auth/AdminLoginPage'));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
+const EmailPreviewPage = import.meta.env.DEV ? lazy(() => import('./pages/dev/EmailPreviewPage')) : null;
 
 // Lazy loaded public & admin pages
 const HowItWorksPage = lazy(() => import('./pages/public/HowItWorksPage'));
@@ -62,14 +65,19 @@ const routerFuture = {
   v7_relativeSplatPath: true
 };
 
-function PageLoader() {
-  return (
-    <div className="container app-container py-5 text-center my-auto">
-      <div className="spinner-border text-danger" role="status">
-        <span className="visually-hidden">Loading...</span>
-      </div>
-    </div>
-  );
+function RouteTransitionLoader() {
+  const { pathname } = useLocation();
+  const shouldReduce = useReducedMotion();
+  const [transitioning, setTransitioning] = useState(false);
+
+  useEffect(() => {
+    if (shouldReduce) return undefined;
+    setTransitioning(true);
+    const timer = setTimeout(() => setTransitioning(false), 160);
+    return () => clearTimeout(timer);
+  }, [pathname, shouldReduce]);
+
+  return transitioning ? <Loader variant="page" label="Loading page..." /> : null;
 }
 
 function AnimatedRoutes() {
@@ -84,7 +92,7 @@ function AnimatedRoutes() {
   if (MAINTENANCE_CONFIG.enabled && !isMaintenanceBypass) {
     return (
       <main id="main-content" className="flex-grow-1 d-flex flex-column">
-        <Suspense fallback={<PageLoader />}>
+        <Suspense fallback={<Loader variant="page" />}>
           <MaintenancePage />
         </Suspense>
       </main>
@@ -102,7 +110,7 @@ function AnimatedRoutes() {
         transition={{ duration: 0.2 }}
         className="flex-grow-1"
       >
-        <Suspense fallback={<PageLoader />}>
+        <Suspense fallback={<Loader variant="page" />}>
           <Routes location={location} key={location.pathname}>
             <Route path="/" element={<Landing />} />
             <Route path="/availability" element={<BloodAvailability />} />
@@ -126,6 +134,9 @@ function AnimatedRoutes() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/maintenance" element={<MaintenancePage />} />
             <Route path="/404" element={<NotFoundPage />} />
+            {import.meta.env.DEV && EmailPreviewPage && (
+              <Route path="/email-preview" element={<EmailPreviewPage />} />
+            )}
 
             {/* Protected Routes */}
             <Route path="/donor/dashboard" element={<ProtectedRoute allowedRoles={['donor']}><DonorDashboard /></ProtectedRoute>} />
@@ -162,6 +173,7 @@ export default function App() {
             <SmoothScroll>
               <BrowserRouter future={routerFuture}>
                 <PageViewTracker />
+                <RouteTransitionLoader />
                 <div className="d-flex flex-column min-vh-100">
                   <Navbar />
                   <AnimatedRoutes />

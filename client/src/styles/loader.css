@@ -1,0 +1,101 @@
+.bl-loader-page {
+  position: fixed;
+  inset: 0;
+  z-index: 1150;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background-color: rgba(251, 249, 247, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.bl-loader-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 16px;
+}
+
+.bl-loader-emblem {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-primary-light, #FBEAEC);
+  border: 2px solid var(--color-accent, #C9A24B);
+  box-shadow: 0 6px 20px rgba(179, 18, 43, 0.14);
+  animation: bl-heart-pulse 1.4s ease-in-out infinite;
+}
+
+.bl-loader-emblem::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(179, 18, 43, 0.35);
+  animation: bl-pulse-ring 1.4s ease-out infinite;
+}
+
+.bl-loader-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.bl-loader-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-primary, #B3122B);
+}
+
+.bl-loader-btn-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bl-loader-btn-ring {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-right-color: var(--color-accent, #C9A24B);
+  animation: bl-spin 0.7s linear infinite;
+}
+
+@keyframes bl-heart-pulse {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.08); }
+  65% { transform: scale(0.98); }
+}
+
+@keyframes bl-pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  100% { transform: scale(1.32); opacity: 0; }
+}
+
+@keyframes bl-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-loader-emblem,
+  .bl-loader-emblem::after {
+    animation: none !important;
+  }
+
+  .bl-loader-emblem::after {
+    display: none;
+  }
+
+  .bl-loader-btn-ring {
+    animation-duration: 1.6s !important;
+  }
+}

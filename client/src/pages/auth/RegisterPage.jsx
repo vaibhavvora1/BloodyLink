@@ -1,150 +1,149 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
+import useMultiStepRegister, { buildRegisterPayload } from '../../hooks/useMultiStepRegister';
 import BrandLogo from '../../components/BrandLogo';
-import useForm from '../../hooks/useForm';
-import { validators } from '../../utils/validators';
-import FormInput from '../../components/forms/FormInput';
-import PasswordInput from '../../components/forms/PasswordInput';
-import BloodGroupSelect from '../../components/forms/BloodGroupSelect';
 import Alert from '../../components/Alert';
 import SEO from '../../components/common/SEO';
-
-const initialValues = {
-  role: 'donor', name: '', email: '', phone: '',
-  bloodGroup: '', password: '', confirmPassword: '',
-  city: '', age: '', gender: '', hospital: ''
-};
-
-const validate = (values) => {
-  const errs = {};
-  const nameErr = validators.required(values.name, 'Full name');
-  if (nameErr) errs.name = nameErr;
-  const emailErr = validators.email(values.email);
-  if (emailErr) errs.email = emailErr;
-  const phoneErr = validators.phone(values.phone);
-  if (phoneErr) errs.phone = phoneErr;
-  const bgErr = validators.bloodGroup(values.bloodGroup);
-  if (bgErr) errs.bloodGroup = bgErr;
-  const pwErr = validators.passwordStrength(values.password);
-  if (pwErr) errs.password = pwErr;
-  const cpwErr = validators.confirmPassword(values.confirmPassword, values.password);
-  if (cpwErr) errs.confirmPassword = cpwErr;
-  if (values.role === 'donor') {
-    const ageErr = validators.age(values.age, 18);
-    if (ageErr) errs.age = ageErr;
-  }
-  return errs;
-};
-
-const roleDashboardMap = {
-  donor: '/donor/dashboard',
-  patient: '/patient/dashboard'
-};
+import Loader from '../../components/common/Loader';
+import RegisterStepper from '../../components/auth/RegisterStepper';
+import RegisterStepFields from '../../components/auth/RegisterStepFields';
+import EmailPreviewCard from '../../components/auth/EmailPreviewCard';
+import { DonorWelcomeEmail, PatientWelcomeEmail } from '../../emails';
+import '../../styles/registration.css';
 
 export default function RegisterPage() {
-  const [alertInfo, setAlertInfo] = useState(null);
   const { register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const selectedRole = new URLSearchParams(location.search).get('role') === 'patient' ? 'patient' : 'donor';
+  const initialRole = new URLSearchParams(location.search).get('role') === 'patient' ? 'patient' : 'donor';
 
-  const {
-    values, errors, touched, isSubmitting,
-    handleChange, handleBlur, handleSubmit, setFieldValue
-  } = useForm({ initialValues: { ...initialValues, role: selectedRole }, validate });
+  const { step, setStep, values, errors, setField, handleChange, validateCurrentStep } = useMultiStepRegister(initialRole);
+  const [submitting, setSubmitting] = useState(false);
+  const [alertInfo, setAlertInfo] = useState(null);
+  const [registeredInfo, setRegisteredInfo] = useState(null);
+  const stepBoxRef = useRef(null);
 
-  const getError = (field) => (touched[field] ? errors[field] : undefined);
+  useEffect(() => {
+    const firstField = stepBoxRef.current?.querySelector('input, select, button');
+    firstField?.focus();
+  }, [step]);
 
-  const handleRegisterSubmit = async (formValues) => {
+  const emailHtml = useMemo(() => {
+    if (!registeredInfo) return '';
+    const fn = registeredInfo.role === 'donor' ? DonorWelcomeEmail : PatientWelcomeEmail;
+    return fn({
+      name: registeredInfo.name,
+      role: registeredInfo.role,
+      bloodGroup: registeredInfo.bloodGroup,
+      verifyUrl: 'https://bloodlink.org/verify-email?token=sample-token'
+    });
+  }, [registeredInfo]);
+
+  const handleNext = () => {
     setAlertInfo(null);
+    if (validateCurrentStep(step)) setStep((s) => Math.min(4, s + 1));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setAlertInfo(null);
+    if (!validateCurrentStep(4) || submitting) return;
+
+    setSubmitting(true);
     try {
-      const { confirmPassword, role, ...payload } = formValues;
-      await register(role, payload);
-      navigate(roleDashboardMap[role] || '/', { replace: true });
+      const payload = buildRegisterPayload(values);
+      await register(values.role, payload);
+      setRegisteredInfo({
+        role: values.role,
+        name: values.name.trim(),
+        bloodGroup: payload.bloodGroup
+      });
     } catch (err) {
-      const msg = err.response?.data?.message || 'Registration failed. Please try again.';
-      setAlertInfo({ type: 'error', message: msg });
+      setAlertInfo({ type: 'error', message: err.response?.data?.message || 'Registration failed. Please review your details.' });
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
     <div className="container app-container py-5">
-      <SEO title="Create Account | BloodLink" description="Register as a voluntary blood donor or patient on BloodLink." noindex nofollow />
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="premium-card mx-auto p-4" style={{ maxWidth: '520px' }}>
+      <SEO title="Create Account | Bloodlink" description="Register as a voluntary blood donor or patient on Bloodlink." noindex nofollow />
+      <div className="premium-card mx-auto p-4 reg-wizard-card">
         <div className="text-center mb-4">
-          <div className="d-flex justify-content-center mb-2"><BrandLogo height={64} /></div>
+          <div className="d-flex justify-content-center mb-2"><BrandLogo height={56} /></div>
           <h1 className="h3 fw-bold mb-1">Create an Account</h1>
-          <p className="text-muted small">Join Bloodlink to save lives or request urgent blood</p>
+          <p className="text-muted small mb-0">Join Bloodlink — share life, give blood</p>
         </div>
 
-        {alertInfo && <Alert type={alertInfo.type} message={alertInfo.message} onClose={() => setAlertInfo(null)} />}
+        {registeredInfo ? (
+          <div>
+            <Alert type="success" message={`Welcome to Bloodlink, ${registeredInfo.name}! Your ${registeredInfo.role} account is ready.`} dismissible={false} />
+            <div className="mb-4">
+              <EmailPreviewCard title="Confirmation email preview" html={emailHtml} />
+            </div>
+            <button
+              type="button"
+              className="btn btn-blood-primary w-100"
+              onClick={() => navigate(registeredInfo.role === 'donor' ? '/donor/dashboard' : '/patient/dashboard', { replace: true })}
+            >
+              Continue to Dashboard
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} noValidate>
+            {step === 1 && (
+              <div className="mb-3">
+                <span className="form-label small fw-semibold text-dark d-block mb-2">I am registering as</span>
+                <div className="row g-2">
+                  {[['donor', 'Blood Donor', 'bi-heart-fill'], ['patient', 'Patient', 'bi-hospital-fill']].map(([r, label, icon]) => (
+                    <div className="col-6" key={r}>
+                      <button type="button" className={`reg-role-card w-100 ${values.role === r ? 'active' : ''}`} onClick={() => setField('role', r)}>
+                        <i className={`bi ${icon} text-danger me-2`} aria-hidden="true" />
+                        <span className="fw-semibold small text-dark">{label}</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
-        <form onSubmit={handleSubmit(handleRegisterSubmit)} noValidate>
-          <div className="mb-3">
-            <label className="form-label small fw-semibold text-dark mb-1">I am registering as</label>
-            <div className="btn-group w-100" role="group">
-              {['donor', 'patient'].map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  className={`btn btn-sm ${values.role === r ? 'btn-danger' : 'btn-outline-secondary'} text-capitalize`}
-                  onClick={() => setFieldValue('role', r)}
-                >
-                  <i className={`bi ${r === 'donor' ? 'bi-heart-fill' : 'bi-hospital-fill'} me-1`} />
-                  {r === 'donor' ? 'Blood Donor' : 'Patient'}
+            <RegisterStepper currentStep={step} />
+            {alertInfo && <Alert type={alertInfo.type} message={alertInfo.message} onClose={() => setAlertInfo(null)} />}
+            <div className="visually-hidden" aria-live="polite">
+              {Object.values(errors)[0] || ''}
+            </div>
+
+            <div ref={stepBoxRef}>
+              <RegisterStepFields step={step} values={values} errors={errors} handleChange={handleChange} setField={setField} goToStep={setStep} />
+            </div>
+
+            <div className="d-flex justify-content-between gap-2 mt-4">
+              {step > 1 ? (
+                <button type="button" className="btn btn-outline-secondary" onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={submitting}>
+                  Back
                 </button>
-              ))}
+              ) : <span />}
+
+              {step < 4 ? (
+                <button type="button" className="btn btn-blood-primary px-4" onClick={handleNext}>
+                  Next
+                </button>
+              ) : (
+                <button type="submit" className="btn btn-blood-primary px-4 d-inline-flex align-items-center gap-2" disabled={submitting}>
+                  {submitting && <Loader variant="button" />}
+                  <span>{submitting ? 'Creating Account...' : 'Complete Registration'}</span>
+                </button>
+              )}
             </div>
-          </div>
 
-          <FormInput label="Full Name" name="name" placeholder="Full name" value={values.name} onChange={handleChange} onBlur={handleBlur} error={getError('name')} icon="bi-person-fill" required />
-          <FormInput label="Email Address" name="email" type="email" placeholder="Email address" value={values.email} onChange={handleChange} onBlur={handleBlur} error={getError('email')} icon="bi-envelope-fill" required />
-
-          <div className="row g-2">
-            <div className="col-6">
-              <BloodGroupSelect label="Blood Group" name="bloodGroup" value={values.bloodGroup} onChange={handleChange} onBlur={handleBlur} error={getError('bloodGroup')} required />
+            <div className="text-center mt-4 pt-3 border-top">
+              <span className="small text-muted">Already registered? </span>
+              <Link to="/login" className="small text-danger fw-bold text-decoration-none">Sign In</Link>
             </div>
-            <div className="col-6">
-              <FormInput label="City" name="city" placeholder="City" value={values.city} onChange={handleChange} onBlur={handleBlur} error={getError('city')} required />
-            </div>
-          </div>
-
-          {values.role === 'donor' ? (
-            <div className="row g-2">
-              <div className="col-6">
-                <FormInput label="Age" name="age" type="number" min="18" max="65" value={values.age} onChange={handleChange} onBlur={handleBlur} error={getError('age')} required />
-              </div>
-              <div className="col-6">
-                <label className="form-label small fw-semibold text-dark mb-1">Gender</label>
-                <select className="form-select form-select-sm" name="gender" value={values.gender} onChange={handleChange} onBlur={handleBlur}>
-                  <option value="">Select gender</option>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-            </div>
-          ) : (
-            <FormInput label="Hospital" name="hospital" placeholder="Hospital name" value={values.hospital} onChange={handleChange} onBlur={handleBlur} error={getError('hospital')} required />
-          )}
-
-          <FormInput label="Phone Number" name="phone" type="tel" placeholder="10-digit Indian mobile number" value={values.phone} onChange={handleChange} onBlur={handleBlur} error={getError('phone')} icon="bi-telephone-fill" required />
-          <PasswordInput label="Create Password" name="password" placeholder="Min 8 chars, 1 uppercase, 1 lowercase, 1 number" value={values.password} onChange={handleChange} onBlur={handleBlur} error={getError('password')} required />
-          <PasswordInput label="Confirm Password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" value={values.confirmPassword} onChange={handleChange} onBlur={handleBlur} error={getError('confirmPassword')} required />
-
-          <button type="submit" className="btn btn-blood-primary btn-shine-sweep w-100 py-2 d-flex align-items-center justify-content-center gap-2 mt-3" disabled={isSubmitting}>
-            {isSubmitting ? <span className="spinner-border spinner-border-sm" role="status" /> : null}
-            <span>{isSubmitting ? 'Creating account...' : 'Complete Registration'}</span>
-          </button>
-        </form>
-
-        <div className="text-center mt-3 pt-2 border-top">
-          <span className="small text-muted">Already registered? </span>
-          <Link to="/login" className="small text-danger fw-bold text-decoration-none">Sign In</Link>
-        </div>
-      </motion.div>
+          </form>
+        )}
+      </div>
     </div>
   );
 }
